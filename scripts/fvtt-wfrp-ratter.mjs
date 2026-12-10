@@ -1965,7 +1965,7 @@ function ei() {
 				if (!t) break;
 				n.delete(t), e = await $r(t, $()) || e;
 			}
-			e && ui.notifications.warn("Ratter species imported and world references linked. Reload the world to register Vampire and its bloodlines in Customizers character creation. Choose a starting bloodline gift and five different Weaknesses manually.");
+			e && ui.notifications.warn("Ratter species imported and world references linked. Reload the world to register Vampire and its bloodlines in Customizers character creation. Then use the Vampire Bloodline Trait's setup action to choose a starting Blood Gift and roll Weaknesses.");
 		} catch (e) {
 			n.clear(), ui.notifications.error(`Ratter species references could not be linked: ${e instanceof Error ? e.message : String(e)}. Correct the world parent/career references before reloading.`);
 		} finally {

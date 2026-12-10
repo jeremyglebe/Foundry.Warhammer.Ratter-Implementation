@@ -1,0 +1,5 @@
+2026/12/09-22:44:14.797 7078 Delete type=3 #1
+2026/12/09-22:44:14.805 4ca4 Level-0 table #5: started
+2026/12/09-22:44:14.816 4ca4 Level-0 table #5: 3385 bytes OK
+2026/12/09-22:44:14.832 4ca4 Delete type=0 #3
+2026/12/09-22:44:14.832 4ca4 Manual compaction at level-0 from '!journal!8e8b2adab29a2388' @ 72057594037927935 : 1 .. '!journal.pages!8e8b2adab29a2388.fd678b132320b904' @ 0 : 0; will stop at (end)

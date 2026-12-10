@@ -2,7 +2,7 @@
   "id": "fvtt-wfrp-ratter",
   "title": "Drowsy's WFRP4e Ratter Implementation",
   "description": "A Foundry VTT content module implementing fan-created WFRP material from The Ratter magazine for the WFRP4e system.",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "authors": [
     {
       "name": "jeremyglebe"
@@ -140,6 +140,17 @@
       "path": "packs/ratter-10-actors"
     },
     {
+      "name": "ratter-10-gm-journals",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "label": "GM Journals (Ratter #10)",
+      "path": "packs/ratter-10-gm-journals"
+    },
+    {
       "name": "ratter-10-items",
       "type": "Item",
       "system": "wfrp4e",
@@ -200,6 +211,7 @@
           "sorting": "a",
           "packs": [
             "ratter-10-actors",
+            "ratter-10-gm-journals",
             "ratter-10-items",
             "ratter-10-journals",
             "ratter-10-tables",
@@ -287,5 +299,5 @@
   ],
   "url": "https://github.com/jeremyglebe/Foundry.Warhammer.Ratter-Implementation",
   "manifest": "https://github.com/jeremyglebe/Foundry.Warhammer.Ratter-Implementation/releases/latest/download/module.json",
-  "download": "https://github.com/jeremyglebe/Foundry.Warhammer.Ratter-Implementation/releases/download/v0.1.23/module.zip"
+  "download": "https://github.com/jeremyglebe/Foundry.Warhammer.Ratter-Implementation/releases/download/v0.1.24/module.zip"
 }
