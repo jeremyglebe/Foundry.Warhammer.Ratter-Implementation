@@ -1,19 +1,322 @@
-import { A as e, C as t, D as n, E as r, G as i, H as a, J as o, K as s, O as c, Q as l, S as u, T as d, U as ee, W as te, Z as ne, _ as re, a as f, at as ie, b as ae, c as oe, d as p, et as se, f as m, g as ce, h as le, i as ue, it as h, j as de, k as fe, m as g, nt as pe, o as me, p as _, q as he, r as v, rt as y, s as ge, t as _e, tt as ve, u as ye, v as be, w as xe, x as Se, y as Ce } from "../mutation-drop-Czf6XhDM.js";
-//#region src/module/wfrp/mutants-handbook/mutation-results.ts
-function we(e) {
+// src/module/constants.ts
+var e = "fvtt-wfrp-ratter", t = "drowsy", n = "Drowsy's WFRP4e Ratter Implementation", r = "fvtt-wfrp-ratter.special-r11-mutants-tables", i = "mutantsHandbookChaosSpawn", a = "mutantsHandbookPendingCorruption", o = "mutantsHandbookPendingMutation", s = {
+	dwarf: "ueEWO9920dCmA7qP",
+	elf: "X4hMeYoCFx77QIvv",
+	gnome: "gktszioKqcA637wH",
+	halfling: "4QnKxakvIARiyqAq",
+	human: "2XUdBDbSoynCvCoL",
+	ogre: "5hidSDB0YHyyrTVi"
+}, c = "AAOqrs1CNIgUk5OI", l = {
+	major: {
+		mental: "oDBJER6WRFUUCBZX",
+		physical: "T0RrHIA3JIYZqlvF"
+	},
+	minor: {
+		mental: "wAgVEmE8c1c2mxRI",
+		physical: "uNVEtSgHB0pqquzM"
+	},
+	trivial: {
+		mental: "720DtHbXYchWhSx1",
+		physical: "baHAuTz7BJJlvED1"
+	}
+}, u = {
+	khorne: "ymLfyXm3vCnKqMqV",
+	nurgle: "rG3ht32Wh5SAVuNz",
+	slaanesh: "QHWmoKtujyUHxfG1",
+	tzeentch: "MuS2keCF2SFOZYCg"
+}, d = {
+	khorne: "xYZjhCQJutOjg9d2",
+	nurgle: "0Cou1rcMlV2EKpES",
+	slaanesh: "2Y3sAdXUrS0RElg8",
+	tzeentch: "nRyJeXxAsuOe5gdV"
+}, f = {
+	dwarf: "dwarf",
+	elf: "elf",
+	gnome: "gnome",
+	halfling: "halfling",
+	helf: "elf",
+	"high elf": "elf",
+	"high-elf": "elf",
+	human: "human",
+	ogre: "ogre",
+	welf: "elf",
+	"wood elf": "elf",
+	"wood-elf": "elf"
+};
+function ee(e) {
+	return f[e.trim().toLowerCase()];
+}
+function p(e) {
+	let t = e.trim().toLowerCase();
+	if (t.startsWith("physical")) return "physical";
+	if (t.startsWith("mental")) return "mental";
+}
+function te(e) {
+	let t = e.trim().toLowerCase();
+	if (t.startsWith("trivial")) return "trivial";
+	if (t.startsWith("minor")) return "minor";
+	if (t.startsWith("major")) return "major";
+	if (t.includes("chosen")) return "chosen";
+}
+function ne(e) {
+	return Math.min(Math.max(0, Math.floor(e)), 4) * 10;
+}
+function re(e, t) {
+	return e === "physical" ? t.toughness : t.willpower;
+}
+function ie(e, t) {
+	return Math.max(0, e - Math.max(0, t));
+}
+function ae(e) {
+	let t = 0, n = 0;
+	for (let r of e) {
+		let e = p(r);
+		e === "mental" ? t += 1 : e === "physical" && (n += 1);
+	}
+	return {
+		mental: t,
+		physical: n,
+		total: e.length
+	};
+}
+function oe(e, t) {
+	let n = [];
+	return e.physical > t.toughness && n.push("physical"), e.mental > t.willpower && n.push("mental"), n;
+}
+// src/module/wfrp/mutants-handbook/document-helpers.ts
+function m(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function h(e) {
+	return e.trim().toLowerCase();
+}
+function se(e, n) {
+	return e.flags?.[t]?.[n];
+}
+function ce(e) {
+	let t = e.itemTypes, n = Object.values(t ?? {}).flatMap((e) => e ?? []), r = [];
+	try {
+		r = Array.from(e.items);
+	} catch {}
+	return [...r, ...n].filter((e, t, n) => n.findIndex((t) => t === e || typeof e.id == "string" && e.id.length > 0 && t.id === e.id) === t);
+}
+function g(e) {
+	return e.flags?.drowsy?.mutantsHandbookRetired === !0 || e.flags?.drowsy?.mutantsHandbookPossessionRemoved === !0;
+}
+function _(e, t) {
+	return (e.itemTypes.mutation ?? []).filter((e) => (t === void 0 || e.id !== t) && !g(e));
+}
+function v(e) {
+	return typeof e == "string" ? [h(e)] : Array.isArray(e) ? e.filter((e) => typeof e == "string").map(h) : [];
+}
+function le(e) {
+	let t = se(e, "mutationAutomation");
+	if (!m(t)) return;
+	let n = t.state;
+	if (!m(n)) return;
+	let r = n.acquisition;
+	if (m(r) && r.status === "resolved") return m(r.selections) ? r.selections : void 0;
+}
+function y(e, t, n) {
+	let r = le(e);
+	if (!r) return !1;
+	let i = new Set(n.map(h));
+	return v(r[t]).some((e) => i.has(e));
+}
+function ue(e, t, n) {
+	let r = h(t);
+	return _(e, n).find((e) => h(e.name) === r);
+}
+function de(e, t) {
+	let n = h(t);
+	return ce(e).some((e) => {
+		if (e.type !== "talent" || typeof e.name != "string") return !1;
+		let t = h(e.name);
+		return t === n || t.startsWith(`${n} (`);
+	});
+}
+function fe(e, t) {
+	let n = e;
+	for (let e of t) {
+		if (!m(n)) return;
+		n = n[e];
+	}
+	return n;
+}
+function pe(e) {
+	let t = e.currentCareer, n = [...m(t) ? [t] : [], ...ce(e).filter((e) => e.type === "career" && fe(e.system, ["current", "value"]) === !0)];
+	for (let e of n) {
+		let t = fe(e, [
+			"system",
+			"careergroup",
+			"value"
+		]);
+		if (typeof t == "string" && t.trim().length > 0) return h(t);
+	}
+}
+function me(e, t) {
+	return _(e, t).some((e) => ["additional extremities", "additional limbs"].includes(h(e.name)) && y(e, "limb", ["legs"]));
+}
+function he(e, t) {
+	return _(e, t).some((e) => ["additional extremities", "additional limbs"].includes(h(e.name)) && y(e, "limb", ["arms"]));
+}
+// src/module/wfrp/mutants-handbook/chosen-patrons.ts
+var ge = [
+	"khorne",
+	"nurgle",
+	"slaanesh",
+	"tzeentch"
+];
+function _e(e) {
+	return `Chosen of ${e.charAt(0).toUpperCase()}${e.slice(1)}`;
+}
+function ve(e) {
+	if (e.type !== "trait") return;
+	let n = e.flags?.[t]?.mutantsHandbookChosenPatron;
+	return ge.find((e) => e === n) || ge.find((t) => h(e.name) === h(_e(t)));
+}
+function b(e) {
+	return [...new Set(Array.from(e.items).map(ve).filter((e) => e !== void 0))];
+}
+function x(e) {
+	let t = b(e);
+	return t.length === 1 ? t[0] : void 0;
+}
+async function ye(t, n) {
+	if (b(t).includes(n)) return;
+	let r = `Compendium.${e}.special-r11-mutants-items.Item.${d[n]}`, i = await fromUuid(r);
+	if (!i || i.type !== "trait") throw Error(`The required ${_e(n)} Trait is unavailable.`);
+	let a = i.toObject();
+	if (delete a._id, delete a._key, (await t.createEmbeddedDocuments("Item", [a], { skipSpecialisationChoice: !0 })).length !== 1) throw Error(`Foundry prevented ${_e(n)} from being added to ${t.name}.`);
+}
+// src/module/wfrp/mutants-handbook/actor-state.ts
+function S(e) {
+	if (typeof e != "object" || !e) return !1;
+	let t = e;
+	return t.type === "character" && typeof t.name == "string" && typeof t.uuid == "string" && typeof t.createEmbeddedDocuments == "function" && typeof t.deleteEmbeddedDocuments == "function" && typeof t.getFlag == "function" && typeof t.has == "function" && typeof t.setupCharacteristic == "function" && typeof t.setupSkill == "function" && typeof t.update == "function" && typeof t.updateEmbeddedDocuments == "function";
+}
+function C(e) {
+	let t = h(e.name);
+	return t === "possessed" || t.startsWith("possessed (");
+}
+function be(e) {
+	let n = b(e).length > 0 || x(e) !== void 0;
+	return ae((e.itemTypes.mutation ?? []).filter((e) => !g(e) && !(n && C(e))).flatMap((e) => {
+		let n = e.flags?.[t]?.level;
+		return Array(typeof n == "number" && Number.isSafeInteger(n) && n > 0 ? n : 1).fill(e.system.mutationType.value);
+	}));
+}
+function xe(e) {
+	return (e.itemTypes.mutation ?? []).some((e) => C(e) && !g(e));
+}
+function Se(e) {
+	return e.flags?.[t]?.[i] === !0;
+}
+async function Ce(e) {
+	let t = (e.itemTypes.mutation ?? []).filter((e) => C(e) && !g(e)).map((e) => e.id);
+	if (t.length !== 0 && (await e.deleteEmbeddedDocuments("Item", t), (e.itemTypes.mutation ?? []).some((e) => t.includes(e.id)))) throw Error(`Foundry prevented Possessed from being removed for ${e.name}.`);
+}
+// src/module/wfrp/mutants-handbook/acquisition-eligibility.ts
+var we = /* @__PURE__ */ new Set([
+	"bachtrachian suckers",
+	"bestial legs",
+	"centauroid",
+	"clubfoot",
+	"hopper",
+	"prehensile feet",
+	"unnatural legs"
+]);
+function Te(e, t) {
+	let n = /* @__PURE__ */ new Set(["left", "right"]), r = !1;
+	for (let i of _(e, t)) {
+		let e = h(i.name), t = le(i);
+		if (e === "razor-sharp claws" && n.clear(), e === "pincer claw") {
+			let e = v(t?.["pincer-hand"]);
+			e.length === 0 && (r = !0);
+			for (let t of e) (t === "left" || t === "right") && n.delete(t);
+		}
+		if (e === "beweaponed extremities") {
+			let e = v(t?.arms);
+			if (e.includes("both")) n.clear();
+			else if (e.includes("one")) {
+				let e = v(t?.["weapon-side"]);
+				e.length === 0 && (r = !0);
+				for (let t of e) (t === "left" || t === "right") && n.delete(t);
+			} else r = !0;
+		}
+		if (e === "atrophy" && y(i, "atrophied-part", ["arm", "hand"])) {
+			let e = v(t?.["atrophy-side"]);
+			e.length === 0 && (r = !0);
+			for (let t of e) (t === "left" || t === "right") && n.delete(t);
+		}
+	}
+	return {
+		ambiguous: r,
+		extraArms: he(e, t),
+		primaryHands: n
+	};
+}
+function Ee(e, t, n, r, i) {
+	return _(e, i).some((e) => h(e.name) === h(t) && y(e, n, r));
+}
+function w(e) {
+	return {
+		kind: "eligibility",
+		message: e
+	};
+}
+function De(e, t, n) {
+	let r = h(t.name), i = [];
+	if (r === "chosen one" && de(e, "Arcane Magic") && i.push(w(`${t.name} cannot be acquired with Arcane Magic.`)), r === "false wizard") {
+		x(e) === "khorne" && i.push(w(`${t.name} cannot be acquired by a Chosen of Khorne.`));
+		let n = ["Bless", "Invoke"].filter((t) => de(e, t));
+		n.length > 0 && i.push(w(`${t.name} cannot be acquired with ${n.join(" or ")}.`));
+	}
+	if (r === "malign sorcerer" && x(e) === "khorne" && i.push(w(`${t.name} cannot be acquired with Khorne as patron.`)), r === "prince of nothing") {
+		let n = pe(e);
+		n === "noble" ? i.push(w(`${t.name} cannot be acquired by an actual Noble.`)) : n === void 0 && i.push(w(`Confirm that ${e.name} is not an actual Noble before acquiring ${t.name}.`));
+	}
+	if (r === "headless") {
+		let r = ue(e, "Elongated Limbs", n);
+		r && y(r, "limb", ["neck"]) && i.push(w(`${t.name} cannot be acquired with Elongated Limbs (Neck).`));
+	}
+	if (r === "wings" && Ee(e, "Wings", "wing-size", ["huge"], n) && i.push(w(`${t.name} cannot be acquired again after reaching Huge wings.`)), r === "beweaponed extremities" && Ee(e, "Beweaponed Extremities", "arms", ["both"], n) && i.push(w(`${t.name} cannot be acquired again because a prior acquisition transformed both arms.`)), r === "pincer claw" || r === "razor-sharp claws") {
+		let r = Te(e, n);
+		r.primaryHands.size === 0 && !r.extraArms && !r.ambiguous ? i.push(w(`${t.name} requires at least one ordinary clawless hand.`)) : (r.primaryHands.size === 0 || r.extraArms || r.ambiguous) && i.push(w(`Confirm that ${e.name} has an ordinary clawless hand that can receive ${t.name}; non-left/right or legacy hand anatomy cannot be inferred safely.`));
+	}
+	return r === "overgrown arm" && he(e, n) && i.push(w(`Confirm which arm receives ${t.name}; resolved extra arms are not limited to the tracked left/right choices.`)), we.has(r) && ue(e, "Blob", n) && !me(e, n) && i.push(w(`${t.name} alters legs, but ${e.name} has Blob and no resolved Additional Extremities (Legs).`)), i;
+}
+// src/module/wfrp/mutants-handbook/acquisition-blocks.ts
+function Oe(e) {
+	return e.filter((t, n) => e.findIndex((e) => e.kind === t.kind && e.message === t.message) === n);
+}
+function ke(e, t, n) {
+	let r = _(e, n), i = r.filter((e) => h(e.name) === h(t.name)).length, a = t.acquisition?.max, o = [];
+	a !== void 0 && i >= a && o.push({
+		kind: "maximum",
+		message: `${t.name} has reached its acquisition maximum of ${a}.`
+	}), o.push(...De(e, t, n));
+	for (let e of t.acquisition?.conflicts ?? []) r.some((t) => h(t.name) === h(e)) && o.push({
+		kind: "conflict",
+		message: `${t.name} conflicts with the existing ${e} mutation.`
+	});
+	return Oe(o);
+}
+// src/module/wfrp/mutants-handbook/mutation-results.ts
+function Ae(e) {
 	if (typeof e != "object" || !e) return !1;
 	let t = e;
 	return t.type === "mutation" && typeof t.name == "string" && typeof t.toObject == "function" && !!t.system;
 }
-function Te(e) {
+function je(e) {
 	let t = e.toObject();
 	return delete t._id, delete t._key, delete t._stats, delete t.folder, delete t.ownership, t;
 }
-function Ee(e) {
+function Me(e) {
 	return {
 		data: {
 			effects: [],
-			flags: { [y]: {
+			flags: { [t]: {
 				patron: "khorne",
 				sourceDocument: "The Mutant's Handbook"
 			} },
@@ -33,128 +336,452 @@ function Ee(e) {
 		nature: "mental"
 	};
 }
-async function De(e, t) {
+async function T(e, n) {
 	if (!e.documentUuid) {
-		if (t === "khorne" && e.name.trim().toLowerCase() === "prejudice") return Ee(e);
+		if (n === "khorne" && e.name.trim().toLowerCase() === "prejudice") return Me(e);
 		throw Error(`The table result ${e.name} does not link to a mutation Item.`);
 	}
-	let n = await fromUuid(e.documentUuid);
-	if (!we(n)) throw Error(`The table result ${e.name} does not resolve to a mutation Item.`);
-	let r = s(n.system.mutationType.value);
-	if (!r) throw Error(`The mutation ${n.name} has no physical or mental classification.`);
-	let i = n.flags?.[y]?.mutationAutomation?.acquisition;
+	let r = await fromUuid(e.documentUuid);
+	if (!Ae(r)) throw Error(`The table result ${e.name} does not resolve to a mutation Item.`);
+	let i = p(r.system.mutationType.value);
+	if (!i) throw Error(`The mutation ${r.name} has no physical or mental classification.`);
+	let a = r.flags?.[t]?.mutationAutomation?.acquisition;
 	return {
-		...i ? { acquisition: i } : {},
-		data: Te(n),
-		name: n.name,
-		nature: r
+		...a ? { acquisition: a } : {},
+		data: je(r),
+		name: r.name,
+		nature: i
 	};
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/outcomes.ts
-function Oe(e) {
+// src/module/wfrp/mutants-handbook/updates.ts
+async function E(e, t) {
+	if (!await e.update(t, { skipCorruption: !0 })) throw Error(`Foundry prevented the required update to ${e.name}.`);
+}
+// src/module/wfrp/mutants-handbook/pending-corruption.ts
+var Ne = `flags.${t}.${a}`, D = `flags.${t}.-=${a}`, Pe = `flags.${t}.${o}`;
+function Fe(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function Ie(e) {
+	return e === "mental" || e === "physical";
+}
+function Le(e) {
+	if (Fe(e) && e.version === 1 && (e.kind === "test" && typeof e.messageId == "string" || e.kind === "mutation" && typeof e.actorUuid == "string" && typeof e.mutationName == "string" && Ie(e.nature) && typeof e.token == "string")) return e;
+}
+function O(e) {
+	return Le(e.flags?.[t]?.[a]);
+}
+function Re(e) {
+	return O(e) !== void 0;
+}
+async function ze(e, t) {
+	await E(e, { [Ne]: {
+		kind: "test",
+		messageId: t,
+		version: 1
+	} });
+}
+async function Be(e) {
+	await E(e, { [D]: null });
+}
+function Ve(e) {
+	let n = e.flags?.[t]?.[o], r = Le(n);
+	return r?.kind === "mutation" ? r : void 0;
+}
+function He(e, t) {
+	let n = e[t];
+	if (Fe(n)) return n;
+	let r = {};
+	return e[t] = r, r;
+}
+function Ue(e, n) {
+	let r = crypto.randomUUID().replaceAll("-", "").slice(0, 16), i = typeof e.img == "string" ? e.img : "icons/svg/aura.svg", s = n.nature === "physical" ? "t" : "wp", c = JSON.stringify(n.name), l = JSON.stringify(n.nature);
+	return {
+		_id: r,
+		changes: [],
+		description: "",
+		disabled: !1,
+		duration: {},
+		flags: {
+			[t]: { scope: "corruption-card" },
+			wfrp4e: {}
+		},
+		img: i,
+		name: `${n.name} — Corruption Acquisition`,
+		origin: null,
+		statuses: [],
+		tint: "#ffffff",
+		transfer: !0,
+		type: "base",
+		system: {
+			sourceData: {},
+			transferData: {
+				area: { aura: {} },
+				avoidTest: { value: "none" },
+				documentType: "Actor",
+				equipTransfer: !1,
+				prompt: !1,
+				type: "document"
+			},
+			scriptData: [{
+				async: !0,
+				label: `Resolve ${n.name} Corruption Card`,
+				options: {
+					deleteEffect: !0,
+					dialog: {
+						activateScript: "",
+						hideScript: "",
+						submissionScript: "",
+						targeter: !1
+					},
+					immediate: { deleteEffect: !0 }
+				},
+				trigger: "immediate",
+				script: `const options = args.options ?? {};
+const actor = this.actor;
+const flagScope = "${t}";
+const pending = this.item.flags[flagScope].${o};
+const expected = actor.flags?.[flagScope]?.["${a}"];
+const mutationName = ${c};
+if (pending.actorUuid !== actor.uuid || pending.mutationName !== mutationName || pending.nature !== ${l} || expected?.kind !== "mutation" || expected.token !== pending.token) {
+  ui.notifications.warn(mutationName + " is no longer the pending mutation for " + actor.name + ".");
+  options.abortItemCreation = true;
+  return false;
+}
+const resilience = Number(actor.system.status.resilience.value ?? 0);
+if (resilience > 0 && await foundry.applications.api.DialogV2.confirm({
+  window: {title: "Resist " + mutationName},
+  content: "<p>Spend 1 Resilience to resist " + mutationName + "?</p>",
+  yes: {label: "Spend Resilience"},
+  no: {label: "Keep Mutation"},
+  rejectClose: false
+})) {
+  const loss = Math.max(0, Number(actor.system.characteristics.${s}.bonus ?? 0));
+  const updated = await actor.update({
+    ["flags." + flagScope + ".-=${a}"]: null,
+    "system.status.corruption.value": Math.max(0, Number(actor.system.status.corruption.value) - loss),
+    "system.status.resilience.value": resilience - 1
+  });
+  if (!updated) throw new Error("Foundry did not save " + actor.name + "'s Resilience and Corruption.");
+  options.abortItemCreation = true;
+  await ChatMessage.create({content: "<p><strong>" + actor.name + "</strong> spends Resilience and resists <strong>" + mutationName + "</strong>.</p>"});
+  return false;
+}
+return true;`
+			}],
+			zone: {}
+		}
+	};
+}
+function We(e, n) {
+	let r = crypto.randomUUID().replaceAll("-", "").slice(0, 16), i = typeof e.img == "string" ? e.img : "icons/svg/aura.svg", s = JSON.stringify(n.name);
+	return {
+		_id: r,
+		changes: [],
+		description: "",
+		disabled: !1,
+		duration: {},
+		flags: {
+			[t]: { scope: "corruption-card" },
+			wfrp4e: {}
+		},
+		img: i,
+		name: `${n.name} — Corruption Acquisition Outcome`,
+		origin: null,
+		statuses: [],
+		tint: "#ffffff",
+		transfer: !0,
+		type: "base",
+		system: {
+			sourceData: {},
+			transferData: {
+				area: { aura: {} },
+				avoidTest: { value: "none" },
+				documentType: "Actor",
+				equipTransfer: !1,
+				prompt: !1,
+				type: "document"
+			},
+			scriptData: [{
+				async: !0,
+				label: `Return ${n.name} Corruption Card If Refused`,
+				options: {
+					deleteEffect: !0,
+					immediate: { deleteEffect: !0 }
+				},
+				trigger: "immediate",
+				script: `const options = args.options ?? {};
+if (!options.abortItemCreation) return;
+const actor = this.actor;
+const flagScope = "${t}";
+const pending = this.item.flags[flagScope].${o};
+const expected = actor.flags?.[flagScope]?.["${a}"];
+if (expected?.kind !== "mutation" || expected.token !== pending.token) return;
+const mutationName = ${s};
+const testMessage = pending.testMessageId ? game.messages.get(pending.testMessageId) : undefined;
+const cleared = await actor.update({["flags." + flagScope + ".-=${a}"]: null});
+if (!cleared) throw new Error("Foundry did not clear " + actor.name + "'s pending mutation.");
+if (testMessage) {
+  const restored = await actor.update({["flags." + flagScope + ".${a}"]: {kind: "test", messageId: testMessage.id, version: 1}});
+  if (!restored) throw new Error("Foundry did not restore " + actor.name + "'s Corruption Test.");
+  const reopened = await testMessage.update({["flags." + flagScope + ".mutantsHandbookCorruptionFlow.status"]: "pending"});
+  if (!reopened) throw new Error("Foundry did not reopen the Corruption Test card.");
+}
+const escape = foundry.utils.escapeHTML;
+await ChatMessage.create({content: "<p><strong>" + escape(actor.name) + "</strong> did not gain <strong>" + escape(mutationName) + "</strong>. " + (testMessage ? "Press Continue on the Corruption Test card to roll a new mutation." : "Resolve this Corruption manually.") + "</p>"});`
+			}],
+			zone: {}
+		}
+	};
+}
+function Ge(e, n) {
+	let r = structuredClone(e.data), i = He(He(r, "flags"), t);
+	return i[o] = n, Array.isArray(r.effects) && (r.effects = [
+		Ue(r, e),
+		...r.effects,
+		We(r, e)
+	]), r;
+}
+async function Ke(e, t) {
+	let n = O(e), r = {
+		actorUuid: e.uuid,
+		kind: "mutation",
+		mutationName: t.name,
+		nature: t.nature,
+		...n?.kind === "test" ? { testMessageId: n.messageId } : {},
+		token: crypto.randomUUID(),
+		version: 1
+	}, i = new Item.implementation(Ge(t, r));
+	await E(e, { [D]: null }), await E(e, { [Ne]: r });
+	try {
+		await i.postItem(void 0, n?.kind === "test" ? { "flags.wfrp4e.sourceMessageId": n.messageId } : void 0);
+	} catch (t) {
+		throw await E(e, { ...n ? { [Ne]: n } : { [D]: null } }), t;
+	}
+}
+// src/module/wfrp/mutants-handbook/messages.ts
+function k(e, t) {
+	if (!game) throw Error("Foundry game global is unavailable while formatting a mutation message.");
+	return game.i18n.format(`FVTT_WFRP_RATTER.Mutations.${e}`, t);
+}
+async function A(e) {
+	if (!game) throw Error("Foundry game global is unavailable while posting a mutation message.");
+	try {
+		let t = ChatMessage.applyMode({
+			author: game.user.id,
+			content: e
+		}, "gm");
+		await ChatMessage.create(t);
+	} catch (e) {
+		console.error("The Mutant's Handbook workflow could not create an informational message.", e);
+	}
+}
+function j(e) {
+	ui.notifications.warn(e);
+}
+function M(e) {
+	let t = e instanceof Error ? e.message : String(e), n = game ? game.i18n.format("FVTT_WFRP_RATTER.Mutations.Error", { message: t }) : `The Mutant's Handbook mutation workflow failed: ${t}`;
+	console.error(e), ui.notifications.error(n);
+}
+// src/module/wfrp/mutants-handbook/dialogs.ts
+var qe = [
+	"human",
+	"dwarf",
+	"elf",
+	"halfling",
+	"gnome",
+	"ogre"
+], Je = [
+	"khorne",
+	"nurgle",
+	"slaanesh",
+	"tzeentch"
+];
+function Ye(e) {
+	return `${e.charAt(0).toUpperCase()}${e.slice(1)}`;
+}
+function Xe(e) {
+	return e.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;").replaceAll("'", "&#39;");
+}
+function Ze(e, t) {
+	let n = [
+		...e ? ["reroll this table result"] : [],
+		...t ? ["accept it despite the warning"] : [],
+		"cancel the mutation procedure"
+	], r = n.length > 1 ? `${n.slice(0, -1).join(", ")} or ${n.at(-1)}` : n[0];
+	return `${r.charAt(0).toUpperCase()}${r.slice(1)}.`;
+}
+async function Qe(e, t, n, r = !0) {
+	let i = [
+		...n ? [{
+			action: "reroll",
+			callback: () => "reroll",
+			default: !0,
+			label: "Reroll"
+		}] : [],
+		...r ? [{
+			action: "accept",
+			callback: () => "accept",
+			default: !n,
+			label: "Accept Anyway"
+		}] : [],
+		{
+			action: "cancel",
+			callback: () => "cancel",
+			label: "Cancel"
+		}
+	], a = await foundry.applications.api.DialogV2.wait({
+		buttons: i,
+		content: `<div class="fvtt-wfrp-ratter-root"><div role="alert" class="fvtt-wfrp-ratter-warning"><span>${Xe(t.message)}</span></div><p>${Ze(n, r)}</p></div>`,
+		rejectClose: !1,
+		window: { title: `Review ${e}` }
+	});
+	return a === "accept" || a === "reroll" ? a : "cancel";
+}
+async function $e(e, t) {
+	if (!game) throw Error("Foundry game global is unavailable while choosing a species profile.");
+	let n = await foundry.applications.api.DialogV2.wait({
+		buttons: qe.map((e) => ({
+			action: e,
+			label: Ye(e)
+		})),
+		content: game.i18n.format("FVTT_WFRP_RATTER.Mutations.UnknownSpeciesPrompt", {
+			name: e,
+			species: t || game.i18n.localize("FVTT_WFRP_RATTER.Mutations.UnknownSpecies")
+		}),
+		rejectClose: !1,
+		window: { title: game.i18n.localize("FVTT_WFRP_RATTER.Mutations.UnknownSpeciesTitle") }
+	});
+	return qe.find((e) => e === n);
+}
+async function et(e) {
+	if (!game) throw Error("Foundry game global is unavailable while choosing a Chaos patron.");
+	let t = await foundry.applications.api.DialogV2.wait({
+		buttons: Je.map((e) => ({
+			action: e,
+			label: Ye(e)
+		})),
+		content: game.i18n.format("FVTT_WFRP_RATTER.Mutations.PatronPrompt", { name: e }),
+		rejectClose: !0,
+		window: { title: game.i18n.localize("FVTT_WFRP_RATTER.Mutations.PatronTitle") }
+	});
+	return Je.find((e) => e === t);
+}
+async function tt(e, t) {
+	if (!game) throw Error("Foundry game global is unavailable while spending Resilience.");
+	return await foundry.applications.api.DialogV2.confirm({
+		content: game.i18n.format("FVTT_WFRP_RATTER.Mutations.ResiliencePrompt", {
+			mutation: t,
+			name: e
+		}),
+		no: { label: game.i18n.localize("FVTT_WFRP_RATTER.Mutations.KeepMutation") },
+		rejectClose: !1,
+		window: { title: game.i18n.localize("FVTT_WFRP_RATTER.Mutations.ResilienceTitle") },
+		yes: { label: game.i18n.localize("FVTT_WFRP_RATTER.Mutations.SpendResilience") }
+	}) === !0;
+}
+// src/module/wfrp/mutants-handbook/outcomes.ts
+function nt(e) {
 	return {
 		toughness: Number(e.system.characteristics.t.bonus),
 		willpower: Number(e.system.characteristics.wp.bonus)
 	};
 }
-function ke(e, t) {
-	return a(t, Oe(e));
+function rt(e, t) {
+	return re(t, nt(e));
 }
-function Ae(e) {
+function it(e) {
 	return `${e.charAt(0).toUpperCase()}${e.slice(1)}`;
 }
-async function je(e, t) {
-	return Number(e.system.status.resilience.value) > 0 && await ye(e.name, t);
+async function at(e, t) {
+	return Number(e.system.status.resilience.value) > 0 && await tt(e.name, t);
 }
-async function Me(e, t, n, r = {}) {
+async function ot(e, t, n, r = {}) {
 	let i = {
 		...r,
-		"system.status.corruption.value": ee(Number(e.system.status.corruption.value), t)
+		"system.status.corruption.value": ie(Number(e.system.status.corruption.value), t)
 	};
-	n && (i["system.status.resilience.value"] = Math.max(0, Number(e.system.status.resilience.value) - 1)), await de(e, i);
+	n && (i["system.status.resilience.value"] = Math.max(0, Number(e.system.status.resilience.value) - 1)), await E(e, i);
 }
-async function Ne(e, t) {
+async function st(e, t) {
 	if (!game) throw Error("Foundry game global is unavailable while applying Chosen of Chaos.");
-	let r = game.i18n.localize("FVTT_WFRP_RATTER.Mutations.ChosenOutcome");
-	if (await je(e, r)) {
-		let n = ke(e, t);
-		return await Me(e, n, !0), await m(p("Resisted", {
-			loss: n,
-			mutation: r,
+	let n = game.i18n.localize("FVTT_WFRP_RATTER.Mutations.ChosenOutcome");
+	if (await at(e, n)) {
+		let r = rt(e, t);
+		return await ot(e, r, !0), await A(k("Resisted", {
+			loss: r,
+			mutation: n,
 			name: e.name
 		})), !0;
 	}
-	let i = await ge(e.name);
-	if (!i) return g(p("PatronRequired", { name: e.name })), !1;
-	let a = u(e), o = ke(e, t);
-	if (await n(e, i), await Me(e, o, !1), a && (await d(e), await v(e.uuid)), await m(p("Chosen", {
-		loss: o,
+	let r = await et(e.name);
+	if (!r) return j(k("PatronRequired", { name: e.name })), !1;
+	let i = xe(e), a = rt(e, t);
+	if (await ye(e, r), await ot(e, a, !1), i && await Ce(e), await A(k("Chosen", {
+		loss: a,
 		name: e.name,
-		patron: Ae(i)
-	})), a) {
-		let t = p("PossessedRemoved", { name: e.name });
-		g(t), await m(t);
+		patron: it(r)
+	})), i) {
+		let t = k("PossessedRemoved", { name: e.name });
+		j(t), await A(t);
 	}
 	return !0;
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/patron-notes.ts
-var Pe = {
+// src/module/wfrp/mutants-handbook/patron-notes.ts
+var ct = {
 	khorne: "Use only Ape/Monkey, Bear, Boar/Pig, Bovine, Canine, or Goat/Sheep.",
 	nurgle: "Use only Ape/Monkey, Bear, Boar/Pig, Bovine, Deer/Elk, Goat/Sheep, Horse/Camel, Insect, Pachyderm, or Spider.",
 	slaanesh: "Use only Amphibian, Arthropod, Fish, Feline, Lizard/Snake, or Mollusca.",
 	tzeentch: "Use only Bat, Bird, Fish, Insect, Mollusca, or Spider."
-}, Fe = {
+}, lt = {
 	khorne: "Use only Daemonic, Mechanoid, or Metal.",
 	nurgle: "Use only Daemonic, Fenbeast, or Undead.",
 	slaanesh: "Use only Daemonic or Metal.",
 	tzeentch: "Use only Daemonic or Mechanoid."
-}, Ie = {
+}, ut = {
 	khorne: "Use only Destruction, Drugs, or Pain.",
 	nurgle: "Use only Devotion, Gluttony, or Service.",
 	slaanesh: "Use only Art, Lust, or Pain.",
 	tzeentch: "Use only Gambling, Greed, or Theft."
-}, Le = {
+}, dt = {
 	khorne: "Use only Leathery Hide, Fur, or Metal.",
 	slaanesh: "Use only Rubbery Skin, Scales, or Carapace."
-}, Re = new Set([
+}, ft = /* @__PURE__ */ new Set([
 	"bestial arms",
 	"bestial body",
 	"bestial head",
 	"bestial legs",
 	"bestial limbs"
-]), ze = new Set([
+]), pt = /* @__PURE__ */ new Set([
 	"unnatural arms",
 	"unnatural body",
 	"unnatural head",
 	"unnatural legs",
 	"unnatural limbs"
 ]);
-function Be(e, t) {
+function mt(e, t) {
 	let n = t.trim().toLowerCase();
-	if (Re.has(n)) return Pe[e];
-	if (ze.has(n)) return Fe[e];
-	if (n === "addiction") return Ie[e];
+	if (ft.has(n)) return ct[e];
+	if (pt.has(n)) return lt[e];
+	if (n === "addiction") return ut[e];
 	if (n === "mark of chaos") return `The mark is the Mark of ${e.charAt(0).toUpperCase()}${e.slice(1)}.`;
-	if (n === "protective skin") return Le[e];
+	if (n === "protective skin") return dt[e];
 	if (e === "khorne" && n === "prejudice") return "This automation treats Prejudice as mental for Corruption reduction and mutation limits.";
 	if (e === "nurgle" && n === "corrupted blood") return "The source attaches a mismatched footnote listing Leathery Hide, Bark, and Carapace; the GM must decide how to handle it.";
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/tables.ts
-function Ve(e) {
+// src/module/wfrp/mutants-handbook/tables.ts
+function ht(e) {
 	return typeof e == "object" && !!e && "draw" in e;
 }
-async function He(e) {
-	let t = game?.packs.get(se);
-	if (!t) throw Error(`The required compendium ${se} is unavailable.`);
+async function gt(e) {
+	let t = game?.packs.get(r);
+	if (!t) throw Error(`The required compendium ${r} is unavailable.`);
 	let n = await t.getDocument(e);
-	if (!Ve(n)) throw Error(`The required Mutant's Handbook table ${e} is unavailable.`);
+	if (!ht(n)) throw Error(`The required Mutant's Handbook table ${e} is unavailable.`);
 	return n;
 }
-async function b(e, t, n = !0) {
-	let r = (await (await He(e)).draw({
+async function N(e, t, n = !0) {
+	let r = (await (await gt(e)).draw({
 		displayChat: n,
 		messageMode: "gm",
 		recursive: !0,
@@ -163,1283 +790,615 @@ async function b(e, t, n = !0) {
 	if (!r) throw Error(`The Mutant's Handbook table ${e} returned no result.`);
 	return r;
 }
-function Ue(e) {
-	return b(pe[e]);
+function _t(e) {
+	return N(s[e]);
 }
-function We(e) {
-	let t = te(e);
-	return b(ve, t > 0 ? `1d100 + ${t}` : "1d100");
+function vt(e) {
+	let t = ne(e);
+	return N(c, t > 0 ? `1d100 + ${t}` : "1d100");
 }
-function Ge(e, t) {
-	return b(ne[t][e], void 0, !1);
+function yt(e, t) {
+	return N(l[t][e], void 0, !1);
 }
-function Ke(e) {
-	return b(l[e], void 0, !1);
+function bt(e) {
+	return N(u[e], void 0, !1);
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/workflow.ts
-function qe(e) {
+// src/module/wfrp/mutants-handbook/workflow.ts
+function xt(e) {
 	return `${e.charAt(0).toUpperCase()}${e.slice(1)}`;
 }
-async function Je(e, t) {
+async function St(e, t) {
 	if (t !== "unassigned") return t;
-	let r = await ge(e.name);
-	if (!r) {
-		g(p("PatronRequired", { name: e.name }));
-		return;
-	}
-	return await n(e, r), r;
+	let n = await et(e.name);
+	if (!n) j(k("PatronRequired", { name: e.name }));
+	else return await ye(e, n), n;
 }
-async function Ye(e, t) {
-	let n = await Je(e, t);
+var Ct = 20;
+async function wt(e, t) {
+	for (let n = 0; n <= Ct; n++) {
+		let r = await t(), i = ke(e, r);
+		if (i.length === 0) return r;
+		let a = {
+			kind: i[0].kind,
+			message: i.map((e) => e.message).join(" ")
+		}, o = await Qe(r.name, a, n < Ct, i.every((e) => e.kind === "eligibility"));
+		if (o === "accept") return r;
+		if (o === "cancel") return;
+	}
+}
+async function Tt(e, t) {
+	let n = await St(e, t);
 	if (!n) return !1;
-	let r = await De(await Ke(n), n);
-	await Ce(e, r);
-	let i = Be(n, r.name);
-	return i && await m(p("PatronRestriction", {
+	let r = await wt(e, async () => T(await bt(n), n));
+	if (!r) return !1;
+	await Ke(e, r);
+	let i = mt(n, r.name);
+	return i && await A(k("PatronRestriction", {
 		mutation: r.name,
 		note: i,
-		patron: qe(n)
+		patron: xt(n)
 	})), !0;
 }
-async function Xe(e) {
-	let t = e.system.details.species.value, n = i(t) ?? await oe(e.name, t);
-	if (!n) return g(p("SpeciesRequired", { name: e.name })), !1;
-	let r = await Ue(n), a = s(r.name);
-	if (!a) throw Error(`The nature table returned an unrecognized result: ${r.name}.`);
-	let o = await We(Se(e).total), c = he(o.name);
-	if (!c) throw Error(`The severity table returned an unrecognized result: ${o.name}.`);
-	if (c === "chosen") return Ne(e, a);
-	let l = await Ge(a, c);
-	if (!l.documentUuid && he(l.name) === "chosen") return Ne(e, a);
-	let u = await De(l);
-	if (u.nature !== a) throw Error(`${u.name} does not match the rolled ${a} mutation table.`);
-	return await Ce(e, u), !0;
+async function Et(e) {
+	let t = e.system.details.species.value, n = ee(t) ?? await $e(e.name, t);
+	if (!n) return j(k("SpeciesRequired", { name: e.name })), !1;
+	let r = await _t(n), i = p(r.name);
+	if (!i) throw Error(`The nature table returned an unrecognized result: ${r.name}.`);
+	let a = await vt(be(e).total), o = te(a.name);
+	if (!o) throw Error(`The severity table returned an unrecognized result: ${a.name}.`);
+	if (o === "chosen") return st(e, i);
+	let s = await yt(i, o);
+	if (!s.documentUuid && te(s.name) === "chosen") return st(e, i);
+	let c = (e) => {
+		if (e.nature !== i) throw Error(`${e.name} does not match the rolled ${i} mutation table.`);
+		return e;
+	}, l = c(await T(s)), u = await wt(e, async () => {
+		if (l) {
+			let e = l;
+			return l = void 0, e;
+		}
+		for (let e = 0; e < Ct; e++) {
+			let e = await yt(i, o);
+			if (e.documentUuid) return c(await T(e));
+		}
+		throw Error(`The ${i} ${o} table did not reroll a mutation Item.`);
+	});
+	return u ? (await Ke(e, u), !0) : !1;
 }
-async function Ze(e) {
-	if (fe(e).length > 1) return g(p("PatronConflict", { name: e.name })), !1;
-	let t = c(e);
-	return t ? Ye(e, t) : Xe(e);
+async function Dt(e) {
+	if (b(e).length > 1) return j(k("PatronConflict", { name: e.name })), !1;
+	let t = x(e);
+	return t ? Tt(e, t) : Et(e);
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/corruption-chat.ts
-var Qe = "mutantsHandbookCorruptionFlow", $e = /* @__PURE__ */ new Set(), et = /* @__PURE__ */ new Map();
-function x(e) {
-	let t = e.flags?.[y]?.[Qe];
-	if (typeof t != "object" || !t) return;
-	let n = t;
-	if (!(typeof n.actorUuid != "string" || n.status !== "complete" && n.status !== "pending" || n.version !== 1)) return n;
+// src/module/wfrp/mutants-handbook/corruption-chat.ts
+var Ot = "mutantsHandbookCorruptionFlow", kt = /* @__PURE__ */ new Set(), P = /* @__PURE__ */ new Map();
+function F(e) {
+	let n = e.flags?.[t]?.[Ot];
+	if (typeof n != "object" || !n) return;
+	let r = n;
+	if (!(typeof r.actorUuid != "string" || r.status !== "complete" && r.status !== "pending" || r.version !== 1)) return r;
 }
-async function S(e, t) {
+async function I(e, n) {
 	if (typeof e.update != "function") throw Error("Foundry cannot store the Mutant's Handbook chat-card state.");
-	await e.update({ [`flags.${y}.${Qe}`]: t });
+	await e.update({ [`flags.${t}.${Ot}`]: n });
 }
-async function tt(e, t) {
+async function At(e, t) {
 	let n = t.context.messageId, r = n ? game?.messages.get(n) : void 0;
 	if (!n || !r) throw Error("The Endurance Test did not create a chat message to continue from.");
 	let i = r.system.test?.failed ?? t.failed;
-	if (await S(r, {
+	if (await I(r, {
 		actorUuid: e.uuid,
 		status: i ? "pending" : "complete",
 		version: 1
 	}), i) try {
-		await be(e, n);
+		await ze(e, n);
 	} catch (e) {
-		throw await S(r, null), e;
+		throw await I(r, null), e;
 	}
 }
-async function nt(e) {
-	let t = x(e), n = e.id;
-	if (!t || t.status !== "pending" || !n || $e.has(n)) return !1;
-	$e.add(n);
+async function jt(e) {
+	let t = F(e), n = e.id;
+	if (!t || t.status !== "pending" || !n || kt.has(n)) return !1;
+	kt.add(n);
 	try {
 		let r = await fromUuid(t.actorUuid);
-		if (!xe(r)) throw Error(`${t.actorUuid} no longer resolves to a WFRP4e character Actor.`);
-		let i = ce(r);
+		if (!S(r)) throw Error(`${t.actorUuid} no longer resolves to a WFRP4e character Actor.`);
+		let i = O(r);
 		if (i?.kind !== "test" || i.messageId !== n) throw Error(`${r.name} is no longer waiting on this Corruption Test.`);
 		let a = e.system.test;
 		if (!a) throw Error("The Corruption Test chat message no longer contains its WFRP Test data.");
 		if (a.failed) {
-			if (!await Ze(r)) return !1;
-			let e = ce(r);
-			e?.kind === "test" && e.messageId === n && await le(r);
-		} else await le(r);
-		return await S(e, {
+			if (!await Dt(r)) return !1;
+			let e = O(r);
+			e?.kind === "test" && e.messageId === n && await Be(r);
+		} else await Be(r);
+		return await I(e, {
 			...t,
 			status: "complete"
 		}), !0;
 	} finally {
-		$e.delete(n);
+		kt.delete(n);
 	}
 }
-async function rt(e) {
+async function Mt(e) {
 	let t = e.system.test?.context.previousMessage;
 	if (!t || !e.id) return !1;
-	let n = game?.messages.get(t), r = n ? x(n) : void 0;
+	let n = game?.messages.get(t), r = n ? F(n) : void 0;
 	if (!n || !r || r.status !== "pending") return !1;
 	let i = await fromUuid(r.actorUuid);
-	if (!xe(i)) throw Error(`${r.actorUuid} no longer resolves to a WFRP4e character Actor.`);
+	if (!S(i)) throw Error(`${r.actorUuid} no longer resolves to a WFRP4e character Actor.`);
 	let a = e.system.test?.failed;
 	if (typeof a != "boolean") return !1;
-	await S(e, {
+	await I(e, {
 		actorUuid: r.actorUuid,
 		status: a ? "pending" : "complete",
 		version: 1
 	});
-	let o = ce(i);
-	return o?.kind === "test" && o.messageId === t && (a ? await be(i, e.id) : await le(i)), typeof n.delete == "function" ? await n.delete() : await S(n, null), !0;
+	let o = O(i);
+	return o?.kind === "test" && o.messageId === t && (a ? await ze(i, e.id) : await Be(i)), typeof n.delete == "function" ? await n.delete() : await I(n, null), !0;
 }
-async function it(e) {
+async function Nt(e) {
 	let t = e.id;
 	if (!t) return !1;
-	let n = et.get(t);
+	let n = P.get(t);
 	if (n) return n;
-	let r = rt(e).finally(() => {
-		et.delete(t);
+	let r = Mt(e).finally(() => {
+		P.delete(t);
 	});
-	return et.set(t, r), r;
+	return P.set(t, r), r;
 }
-function at(e) {
+function Pt(e) {
 	return game?.user.isGM === !0 || e.isAuthor === !0;
 }
-function ot(e, t) {
-	let n = x(e);
+function Ft(e, t) {
+	let n = F(e);
 	if (!n || e.system.test?.failed !== !1) return !1;
 	if (!t.querySelector("[data-ratter-corruption-result=\"success\"]")) {
 		let e = document.createElement("p");
 		e.dataset.ratterCorruptionResult = "success", e.textContent = game.i18n.localize("FVTT_WFRP_RATTER.Mutations.CorruptionHeld"), (t.querySelector(".message-content") ?? t).append(e);
 	}
-	return n.status === "pending" && nt(e).catch(_), !0;
+	return n.status === "pending" && jt(e).catch(M), !0;
 }
-function st(e, t) {
-	let n = x(e);
-	if (ot(e, t) || !n || n.status !== "pending" || e.system.test?.failed !== !0 || !at(e) || t.querySelector("[data-ratter-action=\"continue-corruption\"]")) return;
+function It(e, t) {
+	let n = F(e);
+	if (Ft(e, t) || !n || n.status !== "pending" || e.system.test?.failed !== !0 || !Pt(e) || t.querySelector("[data-ratter-action=\"continue-corruption\"]")) return;
 	let r = document.createElement("button");
 	r.type = "button", r.classList.add("chat-button"), r.dataset.ratterAction = "continue-corruption", r.innerHTML = `<i class="fa-solid fa-forward"></i> ${game.i18n.localize("FVTT_WFRP_RATTER.Mutations.ContinueCorruption")}`, r.addEventListener("click", async () => {
 		r.disabled = !0;
 		try {
-			await nt(e) || (r.disabled = !1);
+			await jt(e) || (r.disabled = !1);
 		} catch (e) {
-			r.disabled = !1, _(e);
+			r.disabled = !1, M(e);
 		}
 	}), (t.querySelector(".message-content") ?? t).append(r);
 }
-function ct() {
+function Lt() {
 	Hooks.on("createChatMessage", (e) => {
-		it(e).catch(_);
+		Nt(e).catch(M);
 	}), Hooks.on("renderChatMessageHTML", (e, t) => {
 		if (typeof t != "object" || !t || !(t instanceof HTMLElement)) return;
 		let n = e;
-		st(n, t), !x(n) && n.system.test?.context.previousMessage && it(n).then(() => st(n, t)).catch(_);
+		It(n, t), !F(n) && n.system.test?.context.previousMessage && Nt(n).then(() => It(n, t)).catch(M);
 	});
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/check.ts
-var lt = /* @__PURE__ */ new Set();
-async function ut(e) {
-	let n = e.system.status.corruption;
-	if (!(Number(n.value) <= Number(n.max) || lt.has(e.uuid) || re(e) || t(e))) {
+// src/module/wfrp/mutants-handbook/check.ts
+var L = /* @__PURE__ */ new Set();
+async function Rt(e) {
+	let t = e.system.status.corruption;
+	if (!(Number(t.value) <= Number(t.max) || L.has(e.uuid) || Re(e) || Se(e))) {
 		if (!game) throw Error("Foundry game global is unavailable during a corruption check.");
-		lt.add(e.uuid);
+		L.add(e.uuid);
 		try {
 			let t = game.i18n.localize("NAME.Endurance"), n = {
 				fields: { difficulty: "challenging" },
-				[o]: !0,
+				mutantsHandbookCorruption: !0,
 				skipTargets: !0,
 				title: game.i18n.format("DIALOG.MutateTitle", { test: t })
-			}, r = e.has(t, "skill"), i = r ? await e.setupSkill(r, n) : await e.setupCharacteristic("t", n);
+			}, r = e.has(t, "skill"), i = r ? await e.setupSkill(r, n, { resolveClose: !0 }) : await e.setupCharacteristic("t", n, { resolveClose: !0 });
 			if (!i) return;
-			await i.roll(), await tt(e, i);
+			await i.roll(), await At(e, i);
 		} finally {
-			lt.delete(e.uuid);
+			L.delete(e.uuid);
 		}
 	}
 }
-async function dt(e) {
+async function zt(e) {
 	let t = await fromUuid(e);
-	if (!xe(t)) throw Error(`${e} does not resolve to a WFRP4e character Actor.`);
-	await ut(t);
+	if (!S(t)) throw Error(`${e} does not resolve to a WFRP4e character Actor.`);
+	await Rt(t);
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/documents.ts
-function C(e) {
+// src/module/functions/importer/references.ts
+function Bt(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function ft(e) {
-	return C(e) ? e : void 0;
-}
-function pt(e) {
-	return C(e) ? e : void 0;
-}
-function mt(e) {
-	return C(e) ? e : void 0;
-}
-function w(e) {
-	return C(e.context) || (e.context = {}), e.context;
-}
-function ht(e) {
-	let t = e.flags?.[y]?.mutationAction;
-	return C(t) && typeof t.actionId == "string" ? t.actionId : void 0;
-}
-function gt(e, t, n) {
-	let r = n.context?.mutationActionId, i = n.preData?.options?.mutationActionId, a = n.item;
-	return r === t || i === t || a?.id === e.id || a?.uuid !== void 0 && a.uuid === e.uuid;
-}
-function _t(e) {
-	try {
-		return e.items ? [...e.items] : [];
-	} catch {
-		return [];
-	}
-}
-function T(e, t) {
-	return (e.itemTypes?.mutation ?? _t(e)).filter((e) => {
-		if (e.type !== void 0 && e.type !== "mutation") return !1;
-		let n = e.flags?.[y], r = n?.mutationAutomation;
-		return (C(r) ? r.definitionId : e.id) === t && n?.mutantsHandbookRetired !== !0 && n?.mutantsHandbookPossessionRemoved !== !0;
-	}).length;
-}
-function vt(e, t) {
-	return yt(e, t)[0];
-}
-function yt(e, t) {
-	return (e.itemTypes?.mutation ?? _t(e)).filter((e) => {
-		if (e.type !== void 0 && e.type !== "mutation") return !1;
-		let n = e.flags?.[y], r = n?.mutationAutomation;
-		return (C(r) ? r.definitionId : e.id) === t && n?.mutantsHandbookRetired !== !0 && n?.mutantsHandbookPossessionRemoved !== !0;
+Object.values([])[0];
+// src/module/foundry/folders/queue.ts
+var R = /* @__PURE__ */ new WeakMap();
+async function Vt(e, t) {
+	let n = (R.get(e) ?? Promise.resolve()).catch(() => void 0).then(async () => {
+		let e = globalThis.navigator?.locks;
+		return e ? await e.request("foundry:folder-tidy", t) : t();
 	});
-}
-function bt(e) {
-	let t = e?.flags?.[y]?.mutationAutomation, n = C(t) ? t : void 0, r = C(n?.state) ? n.state : void 0, i = C(r?.acquisition) ? r.acquisition : void 0;
-	return i?.status === "resolved" ? i : {};
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/usage.ts
-var xt = "mutationActionUsage", St = 480 * 60, E = "dimensional-instability-teleport", D = /* @__PURE__ */ new Map();
-function O() {
-	return Reflect.get(globalThis, "game");
-}
-function Ct() {
-	let e = Number(O()?.time?.worldTime);
-	return Number.isFinite(e) ? e : Math.floor(Date.now() / 1e3);
-}
-function wt(e) {
-	let t = e.flags?.[y]?.[xt];
-	if (!C(t) || t.version !== 1 || !C(t.actions)) return {
-		actions: {},
-		version: 1
-	};
-	let n = {};
-	for (let [e, r] of Object.entries(t.actions)) Array.isArray(r) && (n[e] = r.filter((e) => C(e) && typeof e.id == "string" && Number.isFinite(e.at) && typeof e.period == "string" && typeof e.targetId == "string"));
-	return {
-		actions: n,
-		version: 1
-	};
-}
-function Tt(e, t) {
-	return e === "day" ? `day:${Math.floor(t / 86400)}` : e === "scene" ? `scene:${O()?.combat?.id ?? O()?.scene?.id ?? "none"}` : e ?? "use";
-}
-function Et(e) {
-	if (typeof e == "string") return e;
-	if (C(e)) for (let t of [
-		"token",
-		"id",
-		"uuid",
-		"actor"
-	]) {
-		let n = e[t];
-		if (typeof n == "string") return n;
-		if (C(n)) {
-			let e = n.uuid ?? n.id;
-			if (typeof e == "string") return e;
-		}
-	}
-}
-function Dt(e, t) {
-	if (!e.usage?.perTarget) return ["*"];
-	let n = t?.context?.targets, r = Array.isArray(n) ? n : [...O()?.user?.targets ?? []], i = [...new Set(r.map(Et).filter((e) => !!e))];
-	return i.length ? i : ["untargeted"];
-}
-function k(e, t, n = Ct()) {
-	let r = wt(t).actions[e.id] ?? [];
-	if (e.id === E) return r;
-	if (e.usage?.period === "eight-hours") return r.filter((e) => e.at > n - St);
-	let i = Tt(e.usage?.period, n);
-	return r.filter((e) => e.period === i);
-}
-function Ot(e, t) {
-	let n = e.usage?.max;
-	return n === "tb" ? Math.max(0, Number(t.system?.characteristics?.t?.bonus) || 0) : typeof n == "number" ? n : Infinity;
-}
-function kt(e) {
-	let t = w(e), n = t.mutationActionUseId;
-	if (typeof n == "string" && n) return n;
-	let r = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-	return t.mutationActionUseId = r, r;
-}
-function At(e, t, n, r) {
-	let i = Ot(e, t), a = k(e, n), o = r?.context?.mutationActionUseId;
-	return Dt(e, r).every((e) => {
-		let t = a.filter((t) => t.targetId === e);
-		return t.some((e) => e.id === o) || t.length < i;
-	});
-}
-function jt(e, t, n, r) {
-	let i = r?.context?.mutationActionUseId;
-	return typeof i == "string" && k(e, n).some((e) => e.id === i) ? !0 : (Number(t.system?.status?.advantage?.value) || 0) >= (e.usage?.advantageCost ?? 0) && At(e, t, n, r);
-}
-function Mt(e, t) {
-	if (e.mutationName !== "Dimensional Instability") return e.test?.difficulty;
-	let n = [
-		"average",
-		"challenging",
-		"difficult",
-		"hard",
-		"vhard"
-	];
-	return n[Math.min(n.length - 1, k(e, t).length)];
-}
-async function Nt(e, t) {
-	if (t <= 0) return;
-	if (e.modifyAdvantage) {
-		await e.modifyAdvantage(-t);
-		return;
-	}
-	let n = Number(e.system?.status?.advantage?.value) || 0;
-	await e.update?.({ "system.status.advantage.value": Math.max(0, n - t) });
-}
-async function Pt(e, t, n, r) {
-	let i = kt(r);
-	if (e.id === E) {
-		let e = n.flags?.[y]?.mutationRest, t = C(e) ? e.id : "initial";
-		r.preData ??= {};
-		let i = r.preData.options ??= {};
-		if (i.mutationActionRestEpoch ??= t, i.mutationActionRestEpoch !== t) return !0;
-	}
-	if (!jt(e, t, n, r)) return !1;
-	let a = wt(n), o = a.actions[e.id] ?? [];
-	if (o.some((e) => e.id === i)) return !0;
-	await Nt(t, e.usage?.advantageCost ?? 0);
-	let s = Ct(), c = Tt(e.usage?.period, s), l = Dt(e, r).map((e) => ({
-		at: s,
-		id: i,
-		period: c,
-		targetId: e
-	})), u = e.id === E ? o : o.filter((e) => e.at > s - 32 * 86400).slice(-99);
-	return a.actions[e.id] = [...u, ...l], await n.update?.({ [`flags.${y}.${xt}`]: a }), !0;
-}
-async function Ft(e, t, n, r) {
-	let i = `${n.uuid ?? n.id ?? "item"}:${e.id}`, a = (D.get(i) ?? Promise.resolve(!0)).catch(() => !1).then(() => Pt(e, t, n, r));
-	D.set(i, a);
+	R.set(e, n);
 	try {
-		return await a;
+		return await n;
 	} finally {
-		D.get(i) === a && D.delete(i);
+		R.get(e) === n && R.delete(e);
 	}
 }
-function It(e, t) {
-	return k(e, t).length;
+// src/module/functions/settings-presets/values.ts
+function z(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/card.ts
-var A = "data-ratter-mutation-action";
-function j(e) {
-	return String(e ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;").replaceAll("'", "&#39;");
-}
-function Lt(e) {
-	return Array.isArray(e) ? e.filter((e) => typeof e == "string") : typeof e == "string" && e ? [e] : [];
-}
-function M(e, t) {
-	let n = Lt(t);
-	return n.length ? `<p><strong>${j(e)}:</strong> ${n.map(j).join("; ")}</p>` : "";
-}
-function Rt(e, t, n, r) {
-	let i = Number(r.result?.SL), a = t.system?.characteristics?.wp, o = Math.max(1, T(t, e.mutationId)), s = [
-		Number.isFinite(i) ? `SL ${i}` : void 0,
-		Number.isFinite(Number(a?.value)) ? `WP ${Number(a?.value)}` : void 0,
-		Number.isFinite(Number(a?.bonus)) ? `WPB ${Number(a?.bonus)}` : void 0,
-		`mutation level ${o}`
-	].filter((e) => !!e);
-	return e.usage?.period && s.push(`uses this ${e.usage.period}: ${It(e, n)}`), s.join("; ");
-}
-function zt(e, t) {
-	if (!e.miscast || !t.result) return;
-	if (t.result.tables ??= {}, !t.isFumble) {
-		t.result.tables.miscast?.key === `${e.miscast}mis` && delete t.result.tables.miscast;
-		return;
+function B(e, t) {
+	if (Array.isArray(e) && Array.isArray(t)) return e.length === t.length && e.every((e, n) => B(e, t[n]));
+	if (z(e) && z(t)) {
+		let n = Object.keys(e);
+		return n.length === Object.keys(t).length && n.every((n) => Object.hasOwn(t, n) && B(e[n], t[n]));
 	}
-	let n = e.miscast === "major", r = Reflect.get(globalThis, "game");
-	t.result.tables.miscast = {
-		class: "fumble-roll",
-		key: n ? "majormis" : "minormis",
-		label: r?.i18n?.localize?.(n ? "ROLL.MajorMis" : "ROLL.MinorMis") ?? (n ? "Major Miscast" : "Minor Miscast")
+	return e === t;
+}
+function Ht(e, t) {
+	if (!z(t)) throw Error("A merged preset value must be an object of fields.");
+	return z(e) ? {
+		...e,
+		...t
+	} : t;
+}
+function V(e, t = /* @__PURE__ */ new Set()) {
+	if (e === null || typeof e == "boolean" || typeof e == "string" || typeof e == "number" && Number.isFinite(e)) return e;
+	if (typeof e != "object" || !e) throw Error("Value cannot be represented completely in JSON");
+	if (t.has(e)) throw Error("Value contains a circular reference");
+	let n = new Set(t).add(e);
+	if (Array.isArray(e)) return Array.from(e, (e) => V(e, n));
+	let r = Object.getPrototypeOf(e);
+	if (r !== Object.prototype && r !== null) throw Error("Value is not a plain JSON object");
+	if (Object.getOwnPropertySymbols(e).length) throw Error("Value contains properties JSON cannot preserve");
+	return Object.fromEntries(Object.entries(e).map(([e, t]) => [e, V(t, n)]));
+}
+// src/module/functions/settings-presets/wfrp.ts
+function Ut(e, t) {
+	return t === "wfrp4e" ? [...e].sort((e, t) => Number(H(e)) - Number(H(t))) : [...e];
+}
+function H({ namespace: e, key: t }) {
+	return e === "wfrp4e" && t === "useGroupAdvantage";
+}
+function Wt({ namespace: e, key: t }) {
+	return e === "wfrp4e" && ["homebrew", "customCursor"].includes(t) || e === "wfrp4e-rnhd" && ["showClock", "syncClock"].includes(t);
+}
+function Gt({ namespace: e, key: t, value: n }) {
+	return e !== "wfrp4e" || t !== "tableSettings" || !n || typeof n != "object" ? [] : [...new Set(Object.values(n).flatMap((e) => String(e).split(",").filter(Boolean)))];
+}
+// src/module/foundry/settings/preset-runtime/values.ts
+function U(e, t) {
+	return t instanceof foundry.abstract.DataModel ? t = t.toObject() : e.type instanceof foundry.data.fields.DataField && (t = e.type.toObject(t)), V(t);
+}
+function Kt(e, t) {
+	let n = e.type, r = V(t);
+	if (n instanceof foundry.data.fields.DataField) r = V(n.clean(r)), n.validate(r, {
+		fallback: !1,
+		strict: !0
+	});
+	else if (typeof n == "function" && n.prototype instanceof foundry.abstract.DataModel) r = V(n.fromSource(r, { strict: !0 }).toObject());
+	else if (n === String && typeof r != "string" || n === Number && typeof r != "number" || n === Boolean && typeof r != "boolean" || n === Array && !Array.isArray(r) || n === Object && (typeof r != "object" || !r || Array.isArray(r))) throw Error("Preset value does not match this world's setting type.");
+	if (!B(t, r)) throw Error("Preset value does not match this world's setting schema.");
+}
+// src/module/foundry/settings/preset-runtime/coordination.ts
+function qt() {
+	let e = [...game?.modules.values() ?? []].filter((e) => e.active).map((e) => e.api?.settingsPresetCoordinator).filter((e) => e?.version === 1);
+	if (e.length > 1) throw Error("Multiple settings coordinators are active; disable the duplicate before applying presets.");
+	return e[0];
+}
+function Jt(e, t) {
+	return qt()?.plan(e, t) ?? {
+		entries: t,
+		excluded: [],
+		conflicts: []
 	};
 }
-function Bt(e, t, n, r) {
-	let i = Lt(e.conditions), a = f(e.id).length ? "<p><strong>Automation:</strong> After accepting the final roll, right-click this chat card and choose Apply Mutant’s Handbook Outcome.</p>" : "";
-	return [
-		`<section ${A}="${j(e.id)}">`,
-		`<p><strong>${j(e.mutationName)} — ${j(e.name)}</strong></p>`,
-		M("Target", e.target),
-		M("Range", e.range),
-		M("Duration", e.duration),
-		M("Outcome", e.outcome),
-		M("Rules", e.rules),
-		i.length ? `<p><strong>Condition guidance:</strong> ${i.map(j).join("; ")}. Apply these only after the final roll is accepted.</p>` : "",
-		`<p><strong>Rolled values:</strong> ${j(Rt(e, t, n, r))}</p>`,
-		a,
-		"</section>"
-	].join("");
+async function Yt(e, t) {
+	if (!game?.ready || !game.user?.isGM) throw Error("A ready GM session is required.");
+	return await qt()?.resolve(e, t) ?? !0;
 }
-function Vt(e, t, n, r) {
-	!gt(n, e.id, r) || !r.result || (zt(e, r), r.result.other ??= [], r.result.other = r.result.other.filter((e) => !e.includes(A)), r.result.other.push(Bt(e, t, n, r)));
+// src/module/foundry/settings/preset-runtime/engine.ts
+function W(e) {
+	return e === "core" || e === game?.system.id || game?.modules.get(e)?.active === !0;
 }
-function Ht(e) {
-	let t = f(e.id).length ? "<p><strong>Automation:</strong> Right-click this chat card and choose Apply Mutant’s Handbook Outcome.</p>" : "";
-	return [
-		`<section ${A}="${j(e.id)}">`,
-		`<h3>${j(e.mutationName)} — ${j(e.name)}</h3>`,
-		M("Target", e.target),
-		M("Range", e.range),
-		M("Duration", e.duration),
-		M("Outcome", e.outcome),
-		M("Rules", e.rules),
-		M("Condition guidance", e.conditions),
-		t,
-		"</section>"
-	].join("");
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/outcome-documents.ts
-function Ut(e) {
-	let t = e.system?.test, n = t?.options?.mutationActionId ?? t?.preData?.options?.mutationActionId;
-	if (typeof n == "string") return n;
-	let r = e.flags?.[y]?.mutationActionOutcome;
-	return C(r) && typeof r.actionId == "string" ? r.actionId : void 0;
-}
-function Wt(e) {
-	return e.flags?.[y]?.mutationActionOutcomeApplied === !0;
-}
-async function Gt(e) {
-	await e.update?.({ [`flags.${y}.mutationActionOutcomeApplied`]: !0 });
-}
-function Kt(e) {
-	if (!C(e)) return;
-	let t = e.actor;
-	return C(t) ? t : e;
-}
-function qt(e) {
-	let t = e?.targets?.filter((e) => C(e)) ?? [];
-	return t.length ? t : [...Reflect.get(globalThis, "game")?.user?.targets ?? []].flatMap((e) => Kt(e) ?? []);
-}
-async function Jt(e) {
-	let t = e.system?.test ? Reflect.get(e.system.test, "actor") : void 0;
-	if (C(t)) return t;
-	let n = e.flags?.[y]?.mutationActionOutcome, r = C(n) ? n.actorUuid : void 0;
-	if (typeof r != "string") return;
-	let i = await Reflect.get(globalThis, "fromUuid")?.(r);
-	return C(i) ? i : void 0;
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/effect-helpers.ts
-function N(e, t = 0) {
-	let n = Number(e);
-	return Number.isFinite(n) ? n : t;
-}
-function P(e, t, n) {
-	return {
-		async: !0,
-		label: e,
-		options: {
-			activateScript: "return true;",
-			hideScript: "",
-			submissionScript: "",
-			targeter: !1
-		},
-		script: n,
-		trigger: t
-	};
-}
-function F(e, t) {
-	return {
-		combat: null,
-		rounds: e ?? null,
-		seconds: t ?? null,
-		startRound: null,
-		startTime: null,
-		startTurn: null,
-		turns: null
-	};
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/timed-effects.ts
-var Yt = "Compendium.wfrp4e-core.items.Item.EO05HX7jql0g605A";
-async function Xt(e, t, n) {
-	let r = t === "ActiveEffect" ? e.effects : e.items, i = r ? [...r].filter((e) => e.flags?.[y]?.actionId === n).map(({ id: e }) => e).filter((e) => typeof e == "string") : [];
-	i.length && await e.deleteEmbeddedDocuments?.(t, i);
-}
-function I(e, t, n) {
-	return {
-		changes: [],
-		description: n,
-		disabled: !1,
-		duration: F(),
-		flags: {
-			[y]: {
-				actionId: e.id,
-				automationPhase: "mutation-phase-5"
-			},
-			wfrp4e: {}
-		},
-		img: "icons/svg/clockwork.svg",
-		name: t,
-		statuses: [],
-		system: {
-			scriptData: [],
-			sourceData: {},
-			transferData: {
-				area: { aura: {} },
-				avoidTest: { value: "none" },
-				documentType: "Actor",
-				equipTransfer: !1,
-				prompt: !1,
-				type: "document"
-			},
-			zone: {}
-		},
-		transfer: !1,
-		type: "base"
-	};
+function Xt(e) {
+	return e?.scope === "world" || e?.scope === "user";
 }
 function Zt(e, t, n) {
+	let r = game?.system.id === "wfrp4e";
+	e.requiresReload ||= !!t.requiresReload || r && (Wt(n) || H(n)), e.automaticReload ||= r && H(n);
+}
+function G(e) {
+	let t = (game?.settings)?.storage?.get("world");
+	if (typeof t?.getSetting != "function") throw Error("Foundry's world settings storage is unavailable.");
+	return t.getSetting(e, null) ?? void 0;
+}
+function Qt(e) {
+	let t = e._source?.value ?? e.value ?? null;
+	if (typeof t != "string") return t ?? null;
+	try {
+		return JSON.parse(t);
+	} catch {
+		return t;
+	}
+}
+function $t(e, t, n = []) {
+	if (!game?.ready || !game.user?.isGM) throw Error("A ready GM session is required to inspect settings presets.");
+	let r = Jt(e, t), i = {
+		changes: [],
+		removals: [],
+		unchanged: [],
+		skipped: [],
+		failed: [],
+		conflicts: r.conflicts,
+		excluded: r.excluded,
+		missingTables: [],
+		requiresReload: !1,
+		automaticReload: !1
+	};
+	for (let e of r.entries) {
+		let t = `${e.namespace}.${e.key}`, n = game.settings.settings?.get(t), r = W(e.namespace) ? n ? Xt(n) ? void 0 : "Setting is no longer a world or user setting" : `${e.namespace} no longer registers this setting` : `${e.namespace} is not active in this world`;
+		if (r || !n) i.skipped.push({
+			id: t,
+			reason: r ?? "Setting is unavailable"
+		});
+		else {
+			try {
+				Kt(n, e.value);
+			} catch (e) {
+				i.skipped.push({
+					id: t,
+					reason: `Preset value no longer fits this setting: ${e instanceof Error ? e.message : String(e)}`
+				});
+				continue;
+			}
+			try {
+				game.system.id === "wfrp4e" && i.missingTables.push(...Gt(e).filter((e) => !(game?.collections?.get("RollTable"))?.get(e)));
+				let r = U(n, game.settings.get(e.namespace, e.key));
+				if (B(r, e.value)) {
+					i.unchanged.push(t);
+					continue;
+				}
+				i.changes.push({
+					...e,
+					current: r,
+					label: n.name ? game.i18n.localize(n.name) : t
+				}), Zt(i, n, e);
+			} catch (e) {
+				i.failed.push({
+					id: t,
+					reason: `Could not read the current value: ${e instanceof Error ? e.message : String(e)}`
+				});
+			}
+		}
+	}
+	let a = new Set([...r.entries, ...t].map(({ namespace: e, key: t }) => `${e}.${t}`));
+	for (let e of n) {
+		let t = `${e.namespace}.${e.key}`;
+		if (a.has(t)) i.skipped.push({
+			id: t,
+			reason: "The preset also sets this setting, so it is not removed"
+		});
+		else try {
+			let n = G(t);
+			if (!n) {
+				i.unchanged.push(t);
+				continue;
+			}
+			let r = game.settings.settings?.get(t), a = r?.scope === "world" && W(e.namespace);
+			i.removals.push({
+				...e,
+				registered: a,
+				label: a && r.name ? game.i18n.localize(r.name) : t,
+				current: a ? U(r, game.settings.get(e.namespace, e.key)) : Qt(n)
+			}), i.requiresReload ||= a && !!r.requiresReload;
+		} catch (e) {
+			i.failed.push({
+				id: t,
+				reason: `Could not read the stored value: ${e instanceof Error ? e.message : String(e)}`
+			});
+		}
+	}
+	return i.missingTables = [...new Set(i.missingTables)], i;
+}
+function en(e) {
+	return !!(e.failed.length || e.conflicts.length || e.missingTables.length);
+}
+var tn = !1;
+async function nn(e, t, n = []) {
+	if (!game?.ready || !game.user?.isGM) throw Error("A ready GM session is required to apply settings presets.");
+	if (tn) throw Error("A settings preset is already being applied.");
+	tn = !0;
+	try {
+		let r = $t(e, t, n), i = {
+			...r,
+			updated: [],
+			removed: [],
+			blocked: en(r),
+			requiresReload: !1,
+			automaticReload: !1
+		};
+		if (i.blocked) return i;
+		for (let n of Ut(r.changes, game.system.id)) {
+			let r = `${n.namespace}.${n.key}`;
+			try {
+				if (!game.user?.isGM || !W(n.namespace)) throw Error("Preset permissions or availability changed.");
+				let a = Jt(e, t), o = a.entries.find((e) => e.namespace === n.namespace && e.key === n.key);
+				if (a.conflicts.length || !o || !B(o.value, n.value)) throw Error("Preset choices changed; review the remaining settings again.");
+				let s = game.settings.settings?.get(r);
+				if (!Xt(s)) throw Error("World or user setting is unavailable.");
+				if (Kt(s, n.value), await game.settings.set(n.namespace, n.key, structuredClone(n.value)), Zt(i, s, n), !B(U(s, game.settings.get(n.namespace, n.key)), n.value)) throw Error("Foundry did not retain the complete preset value.");
+				i.updated.push(r);
+			} catch (e) {
+				i.failed.push({
+					id: r,
+					reason: e instanceof Error ? e.message : String(e)
+				});
+				break;
+			}
+		}
+		for (let e of i.failed.length ? [] : r.removals) {
+			let t = `${e.namespace}.${e.key}`;
+			try {
+				if (!game.user?.isGM) throw Error("Preset permissions changed.");
+				let n = G(t);
+				if (n && await n.delete(), G(t)) throw Error("Foundry kept the stored setting.");
+				let r = game.settings.settings?.get(t);
+				i.requiresReload ||= e.registered && !!r?.requiresReload, i.removed.push(t);
+			} catch (e) {
+				i.failed.push({
+					id: t,
+					reason: e instanceof Error ? e.message : String(e)
+				});
+				break;
+			}
+		}
+		return i;
+	} finally {
+		tn = !1;
+	}
+}
+// src/module/foundry/settings/preset-runtime/export.ts
+function rn(e, t, n = !1) {
+	if (!game?.user?.isGM) throw Error("Only a GM can export settings.");
+	if (!W(e)) throw Error("The selected system or module is not active.");
+	if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(e)) throw Error("Invalid settings namespace.");
+	if (!t.length) throw Error("Select at least one setting to export.");
+	let r = Object.fromEntries([...new Set(t)].map((t) => {
+		let r = game?.settings.settings?.get(`${e}.${t}`);
+		if (!r || r.scope !== "world" || !r.config && !n) throw Error(`${e}.${t} is not an available selected world setting.`);
+		try {
+			return [t, U(r, game?.settings.get(e, t))];
+		} catch (n) {
+			throw Error(`${e}.${t}: ${n instanceof Error ? n.message : String(n)}`, { cause: n });
+		}
+	}));
 	return {
-		levels: Math.max(1, T(e, t.mutationId)),
-		sl: N(n?.result?.SL),
-		wp: N(e.system?.characteristics?.wp?.value),
-		wpb: N(e.system?.characteristics?.wp?.bonus)
+		namespace: e,
+		filename: `${e}.json`,
+		values: r
 	};
 }
-async function Qt(e, t, n) {
-	if (!e.createEmbeddedDocuments) return;
-	let { levels: r, sl: i, wpb: a } = Zt(e, t, n), o = Math.max(1, a + i) * 2 ** (r - 1), s = (await Reflect.get(globalThis, "fromUuid")?.(Yt))?.toObject?.();
-	if (!s) return;
-	await Xt(e, "Item", t.id), delete s._id, s.name = `${t.mutationName} — Flight (${30 * r})`;
-	let c = s.system ??= {}, l = c.specification ??= {};
-	l.value = String(30 * r);
-	let u = s.flags ??= {};
-	u[y] = {
-		actionId: t.id,
-		automationPhase: "mutation-phase-5",
-		rounds: o
-	};
-	let d = Array.isArray(s.effects) ? s.effects : [];
-	d.push({
-		...I(t, "Levitation duration", `Expires after ${o} rounds.`),
-		system: {
-			scriptData: [P("Expire Mutant's Handbook outcome", "endRound", `const key = "flags.${y}.rounds";\nconst left = Number(this.item.flags?.["${y}"]?.rounds) - 1;\nif (left <= 0) return this.item.delete();\nreturn this.item.update({[key]: left});`)],
-			sourceData: {},
-			transferData: {
-				area: { aura: {} },
-				avoidTest: { value: "none" },
-				documentType: "Actor",
-				equipTransfer: !1,
-				prompt: !1,
-				type: "document"
-			},
-			zone: {}
-		},
-		transfer: !0
-	}), s.effects = d, await e.createEmbeddedDocuments("Item", [s]);
+// src/module/functions/settings-presets/removals.ts
+function an(e, t) {
+	if (!e || typeof e != "object" || Array.isArray(e)) throw Error("Settings removals must be an object of namespaces and setting keys.");
+	return Object.fromEntries(Object.entries(e).map(([e, n]) => {
+		if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(e)) throw Error(`Invalid settings removal namespace: ${e}`);
+		if (!Array.isArray(n) || !n.length) throw Error(`Settings removals for ${e} must be a non-empty list of keys.`);
+		let r = /* @__PURE__ */ new Set();
+		for (let i of n) {
+			if (typeof i != "string" || !i.trim()) throw Error(`Settings removals for ${e} contain an empty or invalid key.`);
+			if (r.has(i)) throw Error(`Duplicate settings removal: ${e}.${i}`);
+			if (t[e] && Object.hasOwn(t[e], i)) throw Error(`${e}.${i} cannot be both set and removed by a preset.`);
+			r.add(i);
+		}
+		return [e, [...r]];
+	}));
 }
-function $t(e, t, n, r, i = t) {
-	let { levels: a, sl: o, wp: s, wpb: c } = Zt(i, n, r);
-	if (e === "invisible") {
-		let e = Math.max(1, s + o) * 2 ** (a - 1), t = I(n, "Invisible", "Ends early after an attack or conspicuously loud noise.");
-		return t.duration = F(e), t.statuses = ["invisible"], t.img = "icons/svg/invisible.svg", t;
-	}
-	if (e === "entrancement") {
-		let e = Math.max(1, c + o), t = I(n, `${n.mutationName} — Entranced`, `The source mutant gains +20 to social interactions with this Actor for ${e} hours.`);
-		return t.duration = F(void 0, e * 3600), t;
-	}
-	if (e === "camouflage") {
-		let e = I(n, "Chameleon Camouflage (Scene)", "+20 to Stealth while the skin still matches the surroundings; delete when the scene changes."), t = e.system;
-		return t.scriptData = [P("Expire Mutant's Handbook outcome", "dialog", "if (args.skill?.name?.toLowerCase().includes(\"stealth\")) args.fields.modifier += 20;"), P("Expire Mutant's Handbook outcome", "endCombat", "return this.effect.delete();")], e;
-	}
-	if (e === "foresight") {
-		let e = N(t.system?.status && t.system.status.fortune ? t.system.status.fortune.value : 0), r = I(n, "Oracle Foresight (Scene)", `+10 Initiative and ${a} temporary Fortune; delete when the scene ends.`);
-		r.changes = [{
-			key: "system.characteristics.i.modifier",
-			mode: 2,
-			priority: null,
-			value: "10"
-		}];
-		let i = r.system;
-		i.scriptData = [P("Expire Mutant's Handbook outcome", "endCombat", "return this.effect.delete();"), P("Expire Mutant's Handbook outcome", "deleteEffect", `const current = Number(this.actor.system.status.fortune.value);\nif (current > ${e}) return this.actor.update({"system.status.fortune.value": ${e}});`)];
-		let o = r.flags, s = o[y] ??= {};
-		return s.baseFortune = e, s.fortune = a, r;
-	}
-	let l = Math.max(1, s);
-	if (e === "temporal-surge") {
-		let e = I(n, "Temporal Surge (This Turn)", "One additional Movement and Action are available during the current turn.");
-		e.duration = F();
-		let t = e.system;
-		return t.scriptData = [P("Expire Mutant's Handbook outcome", "endTurn", "return this.effect.delete();")], e;
-	}
-	let u = I(n, "Telekinesis Active", `May move matter at WPB yards per round for ${l} rounds.`);
-	return u.duration = F(l), u;
+function on(e, t = []) {
+	return t.map((t) => ({
+		namespace: e,
+		key: t
+	}));
 }
-async function en(e, t, n, r, i = t) {
-	if (e === "levitation") return Qt(t, n, r);
-	await Xt(t, "ActiveEffect", n.id);
-	let a = $t(e, t, n, r, i);
-	if (await t.createEmbeddedDocuments?.("ActiveEffect", [a]), e === "foresight") {
-		let e = Math.max(1, T(t, n.mutationId)), r = t.system?.status?.fortune, i = N(r?.value);
-		await t.update?.({ "system.status.fortune.value": i + e });
-	}
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/form-items.ts
-var tn = {
-	Contortionist: "Compendium.wfrp4e-core.items.Item.TaYriYcJkFuIdBKp",
-	Frenzy: "Compendium.wfrp4e-core.items.Item.hXcfygzujgyMN1uI",
-	Painless: "Compendium.wfrp4e-core.items.Item.wMwSRDmgiF2IdCJr"
-};
-function nn(e, t, n) {
-	let r = /^(.*) (\d+)$/.exec(e), i = r?.[1] ?? e, a = r?.[2] ?? (i === "Fear" ? "1" : "");
-	return {
-		effects: [],
-		flags: { [y]: {
-			automationPhase: "mutation-phase-5",
-			mutationForm: n
-		} },
-		img: "systems/wfrp4e/icons/blank.png",
-		name: i,
-		system: {
-			description: { value: `<p>Temporary ${e} benefit supplied by the active Mutant's Handbook form.</p>` },
-			specification: { value: a }
-		},
-		type: t
-	};
-}
-async function rn(e, t, n) {
-	let r = Reflect.get(globalThis, "fromUuid"), i = (tn[e] ? await r?.(tn[e]) : void 0)?.toObject?.() ?? nn(e, t, n);
-	delete i._id;
-	let a = C(i.flags) ? i.flags : {};
-	return i.flags = a, a[y] = {
-		automationPhase: "mutation-phase-5",
-		mutationForm: n
-	}, i;
-}
-async function an(e, t, n) {
-	n.length && await e.createEmbeddedDocuments?.("Item", await Promise.all(n.map(([e, n]) => rn(e, n, t))));
-}
-function on(e) {
-	return Array.isArray(e.grants) ? e.grants.filter(C) : [];
-}
-async function sn(e, t, n) {
-	let r = Reflect.get(globalThis, "fromUuid"), i = [];
-	for (let e of on(n)) {
-		let n = (typeof e.sourceUuid == "string" ? await r?.(e.sourceUuid) : void 0)?.toObject?.();
-		if (!n) continue;
-		delete n._id;
-		let a = C(n.flags) ? n.flags : {};
-		n.flags = a, a[y] = {
-			automationPhase: "mutation-phase-5",
-			mutationForm: t
-		}, i.push(n);
-	}
-	i.length && await e.createEmbeddedDocuments?.("Item", i);
-}
+// src/campaign/settings-presets.json
+var sn = {};
+// src/module/functions/settings-presets/sources.ts
 function cn(e) {
-	return (Array.isArray(e.modifiers) ? e.modifiers.filter(C) : []).flatMap((e) => {
-		let t = N(e.value, NaN);
-		return Number.isFinite(t) ? e.kind === "characteristic" && typeof e.characteristic == "string" ? [{
-			key: `system.characteristics.${e.characteristic}.modifier`,
-			mode: 2,
-			priority: null,
-			value: String(t)
-		}] : e.kind === "move" ? [{
-			key: "system.details.move.value",
-			mode: 2,
-			priority: null,
-			value: String(t)
-		}] : [] : [];
+	return Object.fromEntries(Object.entries(e).map(([e, t]) => {
+		let n = e.slice(e.lastIndexOf("/") + 1);
+		if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.json$/.test(n)) throw Error(`Invalid settings preset namespace filename: ${e}`);
+		if (!t || typeof t != "object" || Array.isArray(t)) throw Error(`Settings preset ${e} must be an object of setting values.`);
+		let r = Object.fromEntries(Object.entries(t).map(([t, n]) => {
+			if (!t.trim()) throw Error(`Settings preset ${e} contains an empty setting key.`);
+			return [t, V(n)];
+		}));
+		return [n.slice(0, -5), r];
+	}));
+}
+// src/module/functions/settings-presets/metadata.ts
+function ln(e, t) {
+	if (!e || typeof e != "object" || Array.isArray(e)) throw Error("Settings preset metadata must be an object.");
+	return Object.fromEntries(Object.entries(e).map(([e, n]) => {
+		if (!t.includes(e)) throw Error(`Metadata has no settings source: ${e}`);
+		if (!n || typeof n != "object" || Array.isArray(n)) throw Error(`Invalid metadata for ${e}`);
+		let r = n;
+		for (let [t, n] of Object.entries(r)) if (t === "promptOnStartup" ? typeof n != "boolean" : t === "mergeKeys" ? !Array.isArray(n) || !n.every((e) => typeof e == "string" && e) : !["title", "description"].includes(t) || typeof n != "string") throw Error(`Invalid preset metadata: ${e}.${t}`);
+		return [e, r];
+	}));
+}
+// src/module/foundry/settings/sources.ts
+var K = cn(/* #__PURE__ */ Object.assign({})), un = an(Object.values([])[0] ?? {}, K), dn = ln(Object.values([sn])[0] ?? {}, [.../* @__PURE__ */ new Set([...Object.keys(K), ...Object.keys(un)])]);
+// src/module/foundry/settings/provider.ts
+function fn(e, t, n) {
+	if (!dn[e]?.mergeKeys?.includes(t) || !game?.settings) return n;
+	let r = game.settings.settings?.get(`${e}.${t}`);
+	return !r || !W(e) ? n : Ht(U(r, game.settings.get(e, t)), n);
+}
+function pn() {
+	return [.../* @__PURE__ */ new Set([...Object.keys(K), ...Object.keys(un)])];
+}
+function mn() {
+	return pn().map((e) => {
+		let { mergeKeys: t, ...n } = dn[e] ?? {};
+		return {
+			namespace: e,
+			title: n.title ?? e,
+			...n,
+			entries: Object.entries(K[e] ?? {}).map(([t, n]) => ({
+				namespace: e,
+				key: t,
+				value: fn(e, t, n)
+			})),
+			removals: on(e, un[e])
+		};
 	});
 }
-function ln(e) {
-	let t = Array.isArray(e.modifiers) ? e.modifiers.filter((e) => C(e) && e.kind === "test") : [];
-	if (t.length) return P("Resolve Mutant's Handbook form", "dialog", `const modifiers = ${JSON.stringify(t)};\nconst skillName = args.skill?.name ?? args.test?.item?.name ?? "";\nconst characteristic = args.characteristic ?? args.test?.characteristicKey;\nfor (const modifier of modifiers) {\n  const matchesSkill = (modifier.skills ?? []).some(name => skillName === name || skillName.startsWith(name + " ("));\n  const matchesCharacteristic = (modifier.characteristics ?? []).includes(characteristic);\n  if (!matchesSkill && !matchesCharacteristic) continue;\n  const current = Number(args.fields.modifier);\n  const next = current + Number(modifier.value);\n  if (Number.isFinite(next)) args.fields.modifier = next;\n}`);
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/forms.ts
-var un = [
-	"ws",
-	"bs",
-	"s",
-	"t",
-	"ag",
-	"dex"
-], dn = {
-	A7OLAWKXWUfh0UGU: "ethereal",
-	XheCM6GZG8FhAoGp: "mirror-image",
-	NDDLEunW5biRvTfy: "shapeshifter",
-	JtmI1wOwKqWT4zVG: "skinwalker",
-	q3sK3RsdsJxrifZP: "swarmform",
-	jPlCrsK3hTgkHsTR: "warp-spasm",
-	mNNavbJayRcsyeXJ: "werebeast"
-};
-function fn(e) {
-	try {
-		return e.items ? [...e.items] : [];
-	} catch {
-		return [];
-	}
-}
-async function pn(e, t) {
-	let n = fn(e).filter((e) => e.flags?.[y]?.mutationForm === t).flatMap((e) => e.id ? [e.id] : []), r = [...e.effects ?? []].filter((e) => e.flags?.[y]?.mutationForm === t).flatMap((e) => e.id ? [e.id] : []);
-	return n.length && await e.deleteEmbeddedDocuments?.("Item", n), r.length && await e.deleteEmbeddedDocuments?.("ActiveEffect", r), n.length > 0 || r.length > 0;
-}
-async function mn(e, t) {
-	let n = dn[t];
-	!n || T(e, t) > 0 || await pn(e, n);
-}
-function L(e, t, n, r, i) {
-	let a = `const ids = (this.actor.items ?? []).filter(item => item.flags?.["${y}"]?.mutationForm === "${t}").map(item => item.id);\nif (ids.length) await this.actor.deleteEmbeddedDocuments("Item", ids);`;
-	return {
-		changes: [],
-		description: n,
-		disabled: !1,
-		duration: F(r, i),
-		flags: {
-			[y]: {
-				actionId: e.id,
-				automationPhase: "mutation-phase-5",
-				mutationForm: t
-			},
-			wfrp4e: {}
-		},
-		img: "icons/svg/mystery-man.svg",
-		name: `${e.mutationName} — Active Form`,
-		statuses: [],
-		system: {
-			scriptData: [P("Resolve Mutant's Handbook form", "deleteEffect", a)],
-			sourceData: {},
-			transferData: {
-				area: { aura: {} },
-				avoidTest: { value: "none" },
-				documentType: "Actor",
-				equipTransfer: !1,
-				prompt: !1,
-				type: "document"
-			},
-			zone: {}
-		},
-		transfer: !1,
-		type: "base"
-	};
-}
-function hn(e, t) {
-	let n = (C(e.selections) ? e.selections : {})[t];
-	return String(Array.isArray(n) ? n[0] ?? "" : n ?? "");
+function hn(e) {
+	if (e !== void 0 && !pn().includes(e)) throw Error(`No campaign settings source exists for ${e}.`);
+	return mn().filter((t) => e === void 0 || e === t.namespace);
 }
 function gn(e) {
+	return hn(e).flatMap((e) => e.entries);
+}
+function _n(e) {
+	return hn(e).flatMap((e) => e.removals ?? []);
+}
+var vn = {
+	version: 1,
+	getPresets: () => mn().filter((e) => W(e.namespace)),
+	inspect: (t) => $t(e, gn(t), _n(t)),
+	apply: async (t) => nn(e, gn(t), _n(t)),
+	resolve: async (t) => Yt(e, gn(t)),
+	capture: rn
+};
+Promise.resolve(), vn.apply, vn.inspect, Promise.resolve(), Promise.resolve();
+// src/module/foundry/api/create-package-api.ts
+function yn() {
 	return {
-		amphibian: {
-			move: 3,
-			trait: "Swim 5"
-		},
-		arthropod: {
-			move: 3,
-			trait: "Swim 4"
-		},
-		"bird-bat": { trait: "Flight 30" },
-		fish: { trait: "Swim 10" },
-		"insect-spider": {
-			move: 4,
-			trait: "Flight 5"
-		},
-		"lizard-snake": {
-			move: 5,
-			trait: "Swim 4"
-		},
-		mollusc: {
-			move: 2,
-			trait: "Swim 5"
-		},
-		"rodent-rabbit": { move: 5 }
-	}[e] ?? {};
-}
-async function _n(e, t, n, r, i, a) {
-	if (await pn(n, e), t === "revert") return;
-	let o = bt(vt(n, r.mutationId)), s = N(i?.result?.SL), c = L(r, e, r.outcome), l = [];
-	if (e === "ethereal") c = L(r, e, r.outcome, Math.max(1, N(n.system?.characteristics?.wp?.bonus) + s)), l = [["Ethereal", "trait"]];
-	else if (e === "mirror-image") {
-		let t = Math.max(1, T(n, r.mutationId)), i = Math.max(1, N(n.system?.characteristics?.wp?.value) + s * 10) * 2 ** (t - 1);
-		c = L(r, e, r.outcome, void 0, i * 60);
-	} else if (e === "shapeshifter") {
-		let t = Math.max(1, N(n.system?.characteristics?.t?.bonus) + s);
-		c = L(r, e, r.outcome, void 0, t * 3600);
-	} else if (e === "skinwalker" && a) {
-		c.changes = un.flatMap((e) => {
-			let t = N(a.system?.characteristics?.[e]?.value) - N(n.system?.characteristics?.[e]?.value);
-			return t ? [{
-				key: `system.characteristics.${e}.modifier`,
-				mode: 2,
-				priority: null,
-				value: String(t)
-			}] : [];
-		});
-		let e = N(a.system?.details?.move?.value, NaN);
-		Number.isFinite(e) && c.changes.push({
-			key: "system.details.move.value",
-			mode: 5,
-			priority: null,
-			value: String(e)
-		});
-	} else if (e === "swarmform") {
-		let e = gn(hn(o, "swarm-source"));
-		c.changes = [...e.move === void 0 ? [] : [{
-			key: "system.details.move.value",
-			mode: 5,
-			priority: null,
-			value: String(e.move)
-		}], ...hn(o, "swarm-size") ? [{
-			key: "system.details.size.value",
-			mode: 5,
-			priority: null,
-			value: hn(o, "swarm-size")
-		}] : []], l = [["Swarm", "trait"], ...e.trait ? [[e.trait, "trait"]] : []];
-	} else if (e === "warp-spasm") {
-		l = [
-			["Frenzy", "talent"],
-			["Berserk Charge", "talent"],
-			["Contortionist", "talent"],
-			["Painless", "trait"],
-			["Fear", "trait"]
-		];
-		let e = c.system;
-		e.scriptData = [
-			...e.scriptData ?? [],
-			P("Resolve Mutant's Handbook form", "endCombat", "return this.effect.delete();"),
-			P("Resolve Mutant's Handbook form", "deleteEffect", "await this.actor.addCondition(\"fatigued\", 1);")
-		];
-	} else if (e === "werebeast") {
-		c.changes = cn(o);
-		let t = ln(o);
-		if (t) {
-			let e = c.system;
-			e.scriptData = [...e.scriptData ?? [], t];
-		}
-		await sn(n, e, o);
-	}
-	await an(n, e, l), await n.createEmbeddedDocuments?.("ActiveEffect", [c]);
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/companions.ts
-function vn(e, t) {
-	let n = (C(e.selections) ? e.selections : {})[t];
-	return String(Array.isArray(n) ? n[0] ?? "" : n ?? "");
-}
-function yn(e) {
-	return e.split("-").filter(Boolean).map((e) => `${e[0]?.toUpperCase() ?? ""}${e.slice(1)}`).join(" ");
-}
-function bn(e, t, n) {
-	let r = C(e.characteristics) ? e.characteristics : {};
-	e.characteristics = r;
-	let i = C(r[t]) ? r[t] : {};
-	r[t] = i, i.initial = n, i.advances = 0, i.modifier = 0, i.value = n;
-}
-function xn(e, t) {
-	return [
-		"personality",
-		"motivation",
-		"short-ambition",
-		"long-ambition"
-	].flatMap((n) => {
-		let r = vn(e, `${t}-${n}`);
-		return r ? [`<p><strong>${yn(n)}:</strong> ${r}</p>`] : [];
-	}).join("");
-}
-function Sn(e, t, n) {
-	let r = e.name ?? "Mutant";
-	if (t === "spectral-companion") {
-		let e = vn(n, "companion-type") || "ghost";
-		return {
-			flags: {},
-			img: "icons/magic/death/undead-ghost-scream-teal.webp",
-			name: vn(n, "companion-name") || `${r}'s ${yn(e)}`,
-			system: { details: { notes: { value: xn(n, "companion") } } },
-			type: "creature"
-		};
-	}
-	let i = e.toObject?.() ?? {};
-	delete i._id, i.effects = [], i.flags = {}, i.folder = null, i.items = [], i.type = "creature";
-	let a = C(i.system) ? i.system : {};
-	if (i.system = a, t === "bodysnatcher-drone") {
-		i.name = `${r}'s Bodysnatcher Drone`;
-		for (let [e, t] of Object.entries({
-			ag: 30,
-			bs: 0,
-			dex: 0,
-			fel: 0,
-			i: 0,
-			int: 0,
-			s: 0,
-			t: 0,
-			wp: 0,
-			ws: 30
-		})) bn(a, e, t);
-		return a.details = {
-			...C(a.details) ? a.details : {},
-			move: { value: 2 },
-			size: { value: "tiny" }
-		}, a.status = {
-			...C(a.status) ? a.status : {},
-			wounds: {
-				max: 1,
-				value: 1
-			}
-		}, i.items = [
-			{
-				name: "Dodge",
-				type: "skill",
-				system: {
-					advances: { value: 0 },
-					characteristic: { value: "ag" }
-				}
-			},
-			{
-				name: "Melee (Grapple)",
-				type: "skill",
-				system: {
-					advances: { value: 0 },
-					characteristic: { value: "ws" }
-				}
-			},
-			{
-				name: "Stealth",
-				type: "skill",
-				system: {
-					advances: { value: 10 },
-					characteristic: { value: "ag" }
-				}
-			},
-			{
-				name: "Wallcrawler",
-				type: "trait",
-				system: {
-					description: { value: "<p>May traverse walls and ceilings.</p>" },
-					specification: { value: "" }
-				}
-			}
-		], i;
-	}
-	i.name = `${r}'s Vestigial Twin`;
-	for (let t of [
-		"ws",
-		"bs",
-		"s",
-		"t",
-		"ag",
-		"fel"
-	]) {
-		let n = t === "t" || t === "fel" ? 20 : t === "ag" ? Infinity : 30, r = Number(e.system?.characteristics?.[t]?.value) || 0;
-		bn(a, t, Number.isFinite(n) ? Math.max(0, r - n) : 0);
-	}
-	return a.details = {
-		...C(a.details) ? a.details : {},
-		move: { value: 0 },
-		notes: { value: xn(n, "twin") }
-	}, a.status = {
-		...C(a.status) ? a.status : {},
-		fate: {
-			max: 0,
-			value: 0
-		},
-		resilience: {
-			max: 0,
-			value: 0
-		}
-	}, i;
-}
-function Cn(e, t) {
-	let n = e.toObject?.() ?? {};
-	delete n._id, n.name = `${e.name ?? "Mutant"}'s Symbiotic Twin`, Array.isArray(n.items) && (n.items = n.items.filter((e) => {
-		if (!C(e) || !C(e.flags)) return !0;
-		let t = e.flags[y];
-		return !C(t) || !C(t.mutationAction) ? !0 : t.mutationAction.actionId !== "symbiotic-twin-manifest";
-	}));
-	let r = C(n.system) ? n.system : {};
-	n.system = r;
-	let i = C(r.details) ? r.details : {};
-	return r.details = i, i.notes = { value: xn(t, "twin") }, n;
-}
-function wn(e, t) {
-	let n = e.flags?.[y]?.mutationCompanions, r = C(n) ? n[t] : void 0;
-	return typeof r == "string" ? [{ uuid: r }] : Array.isArray(r) ? r.flatMap((e) => C(e) && typeof e.uuid == "string" ? [{
-		uuid: e.uuid,
-		...typeof e.mutationItemId == "string" ? { mutationItemId: e.mutationItemId } : {}
-	}] : []) : [];
-}
-async function Tn(e, t) {
-	let n = wn(e, t), r = Reflect.get(globalThis, "fromUuid");
-	return r ? (await Promise.all(n.map(async (e) => await r(e.uuid) ? e : void 0))).filter((e) => e !== void 0) : n;
-}
-function En(e, t) {
-	let n = new Set(t.flatMap((e) => e.mutationItemId ? [e.mutationItemId] : []));
-	return e.find((e) => !e.id || !n.has(e.id)) ?? e[t.length];
-}
-async function Dn(e, t, n) {
-	let r = yt(t, n.mutationId), i = await Tn(t, e);
-	if (!r.length || i.length >= r.length) return;
-	let a = En(r, i), o = bt(a), s = e === "symbiotic-twin" ? Cn(t, o) : Sn(t, e, o), c = C(s.flags) ? s.flags : {};
-	s.flags = c, c[y] = {
-		automationPhase: "mutation-phase-5",
-		mutationCompanion: {
-			hostUuid: t.uuid ?? t.id,
-			kind: e,
-			mutationId: n.mutationId
-		}
-	};
-	let l = await Reflect.get(globalThis, "Actor")?.create?.(s), u = l?.uuid ?? l?.id;
-	u && (await t.update?.({ [`flags.${y}.mutationCompanions.${e}`]: [...i, {
-		mutationItemId: a?.id,
-		uuid: u
-	}] }), e === "symbiotic-twin" && (await t.update?.({ [`flags.${y}.mutationTwinUuid`]: u }), await l?.update?.({ [`flags.${y}.mutationTwinUuid`]: t.uuid ?? t.id })));
-}
-var On = /* @__PURE__ */ new Set();
-function kn() {
-	Hooks.on("updateActor", (e, t, n, r) => {
-		let i = Reflect.get(globalThis, "game");
-		if (typeof r == "string" && i?.user?.id !== r || !C(e) || !C(t)) return;
-		let a = e, o = a.uuid ?? a.id, s = a.flags?.[y]?.mutationTwinUuid, c = C(t.system) ? t.system : void 0, l = C(c?.status) ? c.status : void 0, u = C(l?.wounds) ? l.wounds : void 0, d = t["system.status.wounds.value"] ?? u?.value;
-		if (typeof o != "string" || typeof s != "string" || !Number.isFinite(Number(d)) || On.has(o)) return;
-		let ee = Reflect.get(globalThis, "fromUuid");
-		On.add(s), ee?.(s).then((e) => e?.update?.({ "system.status.wounds.value": Number(d) })).finally(() => On.delete(s));
-	});
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/outcomes.ts
-var An = /* @__PURE__ */ new WeakSet();
-function jn(e) {
-	return e ? typeof e.failed == "boolean" ? !e.failed : e.result?.outcome !== "failure" : !0;
-}
-function Mn(e, t) {
-	return e.when === "always" ? !0 : e.when === "success" ? jn(t) : !jn(t);
-}
-function Nn(e, t, n) {
-	return e === "self" ? [t] : n;
-}
-async function Pn(e, t) {
-	let n = Reflect.get(globalThis, "Roll");
-	n && await (await new n(e).evaluate()).toMessage?.({ flavor: t });
-}
-async function Fn(e, t, n) {
-	for (let r of t) {
-		let t = {
-			appendTitle: ` — ${n} follow-up`,
-			fields: { difficulty: e.difficulty }
-		}, i = e.skill ? await r.setupSkill?.(e.skill, t) : await r.setupCharacteristic?.(e.characteristic ?? "wp", t);
-		if (i?.roll && (await i.roll(), !jn(i))) {
-			for (let t of e.failureConditions) {
-				let e = t.condition === "broken" && r.has?.("Skittish") ? 3 : t.amount ?? 1;
-				await r.addCondition?.(t.condition, e);
-			}
-			e.failureRoll && await Pn(e.failureRoll.formula, e.failureRoll.label);
-		}
-	}
-}
-function In(e, t, n) {
-	let r = Number(n?.result?.SL) || 0;
-	return e === "sl" ? Math.max(0, r) : e === "fellowship-plus-sl" ? Math.max(0, (Number(t.system?.characteristics?.fel?.value) || 0) + r) : e;
-}
-async function Ln(e, t, n, r, i) {
-	if (e.kind === "roll") return Pn(e.formula, e.label);
-	if (e.kind === "follow-up-test") return Fn(e, n, i.name);
-	if (e.kind === "companion") return Dn(e.companion, t, i);
-	if (e.kind === "form") return _n(e.form, e.mode, t, i, r, n[0]);
-	let a = Nn(e.subject, t, n);
-	if (e.kind === "condition") {
-		for (let n of a) {
-			let i = In(e.amount ?? 1, t, r);
-			await n.addCondition?.(e.condition, i);
-		}
-		return;
-	}
-	if (e.kind === "remove-condition") {
-		let n = In(e.amount ?? 1, t, r);
-		for (let t of a) for (let r = 0; r < n; r += 1) await t.removeCondition?.(e.condition);
-		return;
-	}
-	if (e.kind === "heal") {
-		let n = In(e.amount, t, r);
-		for (let e of a) await e.modifyWounds?.(n);
-		return;
-	}
-	if (e.kind === "effect") for (let n of a) await en(e.effect, n, i, r, t);
-}
-function Rn(e) {
-	Reflect.get(globalThis, "ui")?.notifications?.warn?.(e);
-}
-function zn(e) {
-	let t = Ut(e);
-	return !!(t && f(t).length);
-}
-async function Bn(e) {
-	if (typeof e != "object" || !e) return !1;
-	let t = e;
-	if (An.has(t) || Wt(t)) return !1;
-	let n = Ut(t), r = n ? me(n) : void 0;
-	if (!r) return !1;
-	let i = t.system?.test, a = await Jt(t);
-	if (!a) return !1;
-	let o = f(r.id).filter((e) => Mn(e, i)), s = qt(i);
-	if (o.some((e) => e.kind !== "roll" && e.subject === "targets" || e.kind === "form" && e.source === "targets") && s.length === 0) return Rn(`Target one or more Actors before applying ${r.name}.`), !1;
-	An.add(t);
-	try {
-		for (let e of o) await Ln(e, a, s, i, r);
-		return await Gt(t), !0;
-	} finally {
-		An.delete(t);
-	}
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/actions/index.ts
-var Vn = /* @__PURE__ */ new WeakSet();
-function R(e, t, n) {
-	let r = me(n), i = ft(e), a = pt(t);
-	if (!r || !i || !a) return;
-	let o = ht(a);
-	if (!(o !== void 0 && o !== n)) return {
-		action: r,
-		actor: i,
-		item: a
-	};
-}
-function Hn(e, t) {
-	Reflect.get(globalThis, "ui")?.notifications?.warn?.(`${t.name ?? "This Actor"} cannot use ${e.name}: its use limit or Advantage cost is not available.`);
-}
-function Un(e, t, n) {
-	let r = e.test?.bonusMultiplier ?? 1, i = e.test?.bonusCharacteristic;
-	if (r <= 1 || !i) return;
-	let a = w(n), o = `mutationActionDamage:${e.id}`;
-	if (typeof a[o] == "number") return;
-	let s = Number(t.system?.characteristics?.[i]?.bonus);
-	if (!Number.isFinite(s)) return;
-	let c = s * (r - 1);
-	n.preData ??= {};
-	let l = Number(n.preData.additionalDamage) || 0;
-	n.preData.additionalDamage = l + c, a[o] = c;
-}
-function Wn(e, t) {
-	let n = t.result;
-	if (!n || Vn.has(n)) return;
-	let r = Number(w(t)[`mutationActionDamage:${e.id}`]), i = Number(n.damage);
-	!Number.isFinite(r) || r === 0 || !Number.isFinite(i) || (n.damage = i + r, n.breakdown?.damage?.other?.push({
-		label: e.name,
-		value: r
-	}), Vn.add(n));
-}
-function Gn(e, t, n, r) {
-	let i = R(e, t, n);
-	if (!i || !C(r)) return;
-	let { action: a, actor: o, item: s } = i;
-	if (!jt(a, o, s)) {
-		r.abort = !0, Hn(a, o);
-		return;
-	}
-	let c = C(r.fields) ? r.fields : {};
-	r.fields = c;
-	let l = Mt(a, s);
-	l && (c.difficulty = l);
-	let u = C(r.flags) ? r.flags : {};
-	r.flags = u, u.mutationActionId = a.id;
-}
-async function Kn(e, t, n, r) {
-	let i = R(e, t, n), a = mt(r);
-	if (!i || !a) return !1;
-	let { action: o, actor: s, item: c } = i, l = w(a);
-	l.mutationActionId = o.id, l.mutationActionItemUuid = c.uuid ?? c.id, a.preData ??= {}, a.preData.options ??= {}, a.preData.options.mutationActionActorUuid = s.uuid ?? s.id, a.preData.options.mutationActionId = o.id, a.preData.options.mutationActionItemUuid = c.uuid ?? c.id, a.preData.options.mutationActionUseId ??= globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-	let u = await Ft(o, s, c, a);
-	return u ? Un(o, s, a) : Hn(o, s), u;
-}
-async function qn(e, t, n, r) {
-	let i = R(e, t, n), a = mt(r);
-	!i || !a || (Wn(i.action, a), Vt(i.action, i.actor, i.item, a));
-}
-function Jn(e, t, n) {
-	let r = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-	return {
-		appendTitle: ` — ${e.mutationName}: ${e.name}`,
-		fields: { difficulty: Mt(e, n) ?? "challenging" },
-		mutationActionId: e.id,
-		mutationActionActorUuid: t.uuid ?? t.id,
-		mutationActionItemUuid: n.uuid ?? n.id,
-		mutationActionUseId: r
-	};
-}
-async function Yn(e, t, n) {
-	let r = Jn(e, t, n);
-	if (t.setupTrait) return t.setupTrait(n, r);
-	if (e.test && "skill" in e.test && t.setupSkill) return t.setupSkill(e.test.skill, r);
-	if (e.test && "characteristic" in e.test && t.setupCharacteristic) return t.setupCharacteristic(e.test.characteristic, r);
-}
-async function Xn(e, t, n) {
-	let r = Reflect.get(globalThis, "game"), i = Ht(e), a = r?.wfrp4e?.utility?.chatDataSetup?.(i) ?? { content: i };
-	a.flags = {
-		...typeof a.flags == "object" && a.flags ? a.flags : {},
-		[y]: { mutationActionOutcome: {
-			actionId: e.id,
-			actorUuid: t.uuid ?? t.id,
-			itemUuid: n.uuid ?? n.id
-		} }
-	}, await Reflect.get(globalThis, "ChatMessage")?.create?.(a);
-}
-async function Zn(e, t, n) {
-	let r = R(e, t, n);
-	if (!r) return;
-	let { action: i, actor: a, item: o } = r, s = i.test ? await Yn(i, a, o) : { context: Jn(i, a, o) };
-	if (s && await Kn(a, o, i.id, s)) {
-		if (i.test && s.roll) {
-			await s.roll();
-			return;
-		}
-		await Xn(i, a, o);
-	}
-}
-//#endregion
-//#region src/module/foundry/api/create-package-api.ts
-function Qn() {
-	return {
-		applyMutationActionOutcome: Bn,
-		checkMutantsHandbookCorruption: dt,
-		id: h,
+		checkMutantsHandbookCorruption: zt,
+		id: e,
 		logStatus() {
-			console.log(`${ie} is loaded.`);
+			console.log(`${n} is loaded.`);
 		},
-		prepareMutationActionDialog: Gn,
-		recordMutationActionUse: Kn,
-		reconcileMutationAutomation: v,
-		removeMutationGrantOwner: ue,
-		resolveMutationActionTest: qn,
-		title: ie,
-		useMutationAction: Zn
+		title: n
 	};
 }
-//#endregion
-//#region src/module/foundry/api/register-package-api.ts
-function $n() {
+// src/module/foundry/api/register-package-api.ts
+function bn() {
 	if (!game) throw Error("Foundry game global is unavailable during module API registration.");
-	let e = game.modules.get(h);
-	if (!e) throw Error(`Foundry module registry entry was not found for ${h}.`);
-	e.api = Qn();
+	let t = game.modules.get(e);
+	if (!t) throw Error(`Foundry module registry entry was not found for ${e}.`);
+	t.api = yn();
 }
-//#endregion
-//#region src/module/foundry/settings.ts
-var er = "useMutantsHandbookMutations";
-function tr() {
+// src/module/foundry/settings.ts
+var xn = "useMutantsHandbookMutations";
+function Sn() {
 	if (!game) throw Error("Foundry game global is unavailable during settings registration.");
-	game.settings.register(h, er, {
+	game.settings.register(e, xn, {
 		config: !0,
 		default: !1,
 		hint: "FVTT_WFRP_RATTER.Settings.MutantsHandbook.Hint",
@@ -1448,15 +1407,14 @@ function tr() {
 		type: Boolean
 	});
 }
-function nr() {
-	return game?.settings.get(h, er) === !0;
+function Cn() {
+	return game?.settings.get(e, xn) === !0;
 }
-//#endregion
-//#region src/module/foundry/compendiums/settings.ts
-var rr = "keepCompendiumsTidy";
-function ir() {
+// src/module/foundry/compendiums/settings.ts
+var wn = "keepCompendiumsTidy";
+function Tn() {
 	if (!game?.user) throw Error("Foundry user is unavailable during Compendium tidy setting registration.");
-	game.settings.register(h, rr, {
+	game.settings.register(e, wn, {
 		config: game.user.isGM === !0,
 		default: !1,
 		hint: "FVTT_WFRP_RATTER.Settings.KeepCompendiumsTidy.Hint",
@@ -1465,24 +1423,8 @@ function ir() {
 		type: Boolean
 	});
 }
-//#endregion
-//#region src/module/foundry/compendiums/queue.ts
-var z = /* @__PURE__ */ new WeakMap();
-async function ar(e, t) {
-	let n = (z.get(e) ?? Promise.resolve()).catch(() => void 0).then(async () => {
-		let e = globalThis.navigator?.locks;
-		e ? await e.request("foundry:folder-tidy", t) : await t();
-	});
-	z.set(e, n);
-	try {
-		await n;
-	} finally {
-		z.get(e) === n && z.delete(e);
-	}
-}
-//#endregion
-//#region src/module/foundry/compendiums/merge.ts
-async function or(e, t, n, r) {
+// src/module/foundry/compendiums/merge.ts
+async function En(e, t, n, r) {
 	for (let [, n] of r.entries()) if (n.folder?.id === e.id && (await n.setFolder(t), n.folder?.id !== t.id)) throw Error(`Could not move a pack out of ${e.name}.`);
 	for (let r of n.filter((t) => t.folder?.id === e.id)) if (await r.update({ folder: t.id }), r.folder?.id !== t.id) throw Error(`Could not move folder ${r.name}.`);
 	if (!await e.delete({
@@ -1491,31 +1433,30 @@ async function or(e, t, n, r) {
 	})) throw Error(`Could not delete empty duplicate folder ${e.name}.`);
 	n.splice(n.indexOf(e), 1);
 }
-async function sr(e, t, n, r) {
+async function Dn(e, t, n, r) {
 	for (let [e, i] of t.entries()) if (i.folder && n.has(i.folder.id) && !r.has(e) && (await i.setFolder(null), i.folder)) throw Error(`Could not move unrelated pack ${e} to the sidebar root.`);
 	for (let t of e) if (t.folder && n.has(t.folder.id) && !n.has(t.id) && (await t.update({ folder: null }), t.folder)) throw Error(`Could not move unrelated folder ${t.name} to the sidebar root.`);
 }
-//#endregion
-//#region src/module/functions/compendiums/folders.ts
-function cr(e, t) {
+// src/module/functions/compendiums/folders.ts
+function On(e, t) {
 	return t.filter((t) => t.folder?.id === e.id);
 }
-function B(e, t) {
-	let n = new Set([e.id]);
-	for (let r of cr(e, t)) for (let e of B(r, t)) n.add(e);
+function q(e, t) {
+	let n = /* @__PURE__ */ new Set([e.id]);
+	for (let r of On(e, t)) for (let e of q(r, t)) n.add(e);
 	return n;
 }
-function V(e, t) {
+function J(e, t) {
 	let n = new Set(e.packs.map((e) => `${t}.${e}`));
-	for (let r of e.folders) for (let e of V(r, t)) n.add(e);
+	for (let r of e.folders) for (let e of J(r, t)) n.add(e);
 	return n;
 }
-function H(e, t, n, r) {
-	let i = B(e, t), a = !1;
-	for (let [e, t] of n.entries()) !t.folder || !i.has(t.folder.id) || r.has(e) && (a = !0);
+function Y(e, t, n, r) {
+	let i = q(e, t), a = !1;
+	for (let [e, t] of n.entries()) t.folder && i.has(t.folder.id) && r.has(e) && (a = !0);
 	return a;
 }
-function lr(e) {
+function kn(e) {
 	let t = /* @__PURE__ */ new Set(), n = /* @__PURE__ */ new Set();
 	function r(e, i) {
 		let a = `${i}/${e.name}`;
@@ -1529,9 +1470,8 @@ function lr(e) {
 	}
 	for (let t of e) r(t, "");
 }
-//#endregion
-//#region src/module/foundry/compendiums/tidy.ts
-async function ur(e, t, n) {
+// src/module/foundry/compendiums/tidy.ts
+async function An(e, t, n) {
 	if (e.length < 2 || e.every((t, n) => typeof t.sort == "number" && Number.isFinite(t.sort) && (n === 0 || t.sort > (e[n - 1]?.sort ?? -Infinity)))) return;
 	let r = Math.max(0, ...t.filter((e) => e.folder?.id === n.id).map((e) => typeof e.sort == "number" && Number.isFinite(e.sort) ? e.sort : 0));
 	for (let [t, i] of e.entries()) {
@@ -1540,354 +1480,164 @@ async function ur(e, t, n) {
 		await i.update({ sort: e });
 	}
 }
-async function dr(e, t) {
-	await ar(e, () => fr(e, t));
+async function jn(e, t) {
+	await Vt(e, () => Mn(e, t));
 }
-async function fr(e, t) {
-	if (e.user.isGM !== !0 || e.user.isActiveGM !== !0) return;
-	let n = e.modules.get(h);
-	if (!n) throw Error(`Foundry module registry entry was not found for ${h}.`);
-	let r = Array.from(n.packFolders ?? []);
-	if (lr(r), r.length === 0) return;
-	for (let t of r) for (let n of V(t, h)) if (!e.packs.has(n)) throw Error(`Declared Compendium ${n} was not found.`);
-	let i = Array.from(e.folders ?? []).filter((e) => e.type === "Compendium"), a = /* @__PURE__ */ new Set();
-	async function o(n, r) {
-		let s = V(n, h), c = i.filter((e) => e.name === n.name && !a.has(e.id) && (!r || !B(e, i).has(r.id))).sort((t, n) => Number(H(n, i, e.packs, s)) - Number(H(t, i, e.packs, s)) || t.id.localeCompare(n.id)), l = c.find((e) => (e.folder?.id ?? null) === (r?.id ?? null));
-		if (!l) if (l = c.find((t) => H(t, i, e.packs, s) && (!r || !B(t, i).has(r.id))), l) {
-			if (r && B(l, i).has(r.id)) throw Error(`Moving ${n.name} under ${r.name} would make a folder cycle.`);
-			let e = r?.id ?? null;
-			if (await l.update({ folder: e }) === void 0 && (l.folder?.id ?? null) !== e) throw Error(`Could not move Compendium folder ${n.name}; the update was not applied.`);
-		} else {
-			if (l = await t({
-				name: n.name,
-				type: "Compendium",
-				folder: r?.id ?? null,
-				sorting: n.sorting,
-				...n.color ? { color: n.color } : {}
-			}), !l) throw Error(`Could not create Compendium folder ${n.name}.`);
-			i.push(l);
+async function Mn(t, n) {
+	if (t.user.isGM !== !0 || t.user.isActiveGM !== !0) return;
+	let r = t.modules.get(e);
+	if (!r) throw Error(`Foundry module registry entry was not found for ${e}.`);
+	let i = Array.from(r.packFolders ?? []);
+	if (kn(i), i.length === 0) return;
+	for (let n of i) for (let r of J(n, e)) if (!t.packs.has(r)) throw Error(`Declared Compendium ${r} was not found.`);
+	let a = Array.from(t.folders ?? []).filter((e) => e.type === "Compendium"), o = /* @__PURE__ */ new Set();
+	async function s(r, i) {
+		let c = J(r, e), l = a.filter((e) => e.name === r.name && !o.has(e.id) && (!i || !q(e, a).has(i.id))).sort((e, n) => Number(Y(n, a, t.packs, c)) - Number(Y(e, a, t.packs, c)) || e.id.localeCompare(n.id)), u = l.find((e) => (e.folder?.id ?? null) === (i?.id ?? null));
+		if (!u) {
+			if (u = l.find((e) => Y(e, a, t.packs, c) && (!i || !q(e, a).has(i.id))), u) {
+				if (i && q(u, a).has(i.id)) throw Error(`Moving ${r.name} under ${i.name} would make a folder cycle.`);
+				let e = i?.id ?? null;
+				if (await u.update({ folder: e }) === void 0 && (u.folder?.id ?? null) !== e) throw Error(`Could not move Compendium folder ${r.name}; the update was not applied.`);
+			} else {
+				if (u = await n({
+					name: r.name,
+					type: "Compendium",
+					folder: i?.id ?? null,
+					sorting: r.sorting,
+					...r.color ? { color: r.color } : {}
+				}), !u) throw Error(`Could not create Compendium folder ${r.name}.`);
+				a.push(u);
+			}
 		}
-		a.add(l.id);
-		for (let t of c) if (t.id !== l.id && !((t.folder?.id ?? null) !== (r?.id ?? null) && !H(t, i, e.packs, s))) {
-			if (B(t, i).has(l.id)) throw Error(`Cannot merge ancestor folder ${t.name} into its descendant.`);
-			await or(t, l, i, e.packs);
+		o.add(u.id);
+		for (let e of l) if (e.id !== u.id && ((e.folder?.id ?? null) === (i?.id ?? null) || Y(e, a, t.packs, c))) {
+			if (q(e, a).has(u.id)) throw Error(`Cannot merge ancestor folder ${e.name} into its descendant.`);
+			await En(e, u, a, t.packs);
 		}
-		let u = {};
-		if (l.sorting !== n.sorting && (u.sorting = n.sorting), n.color !== void 0 && n.color !== null && String(l.color) !== String(n.color) && (u.color = String(n.color)), Object.keys(u).length > 0 && await l.update(u) === void 0 && (l.sorting !== n.sorting || n.color !== void 0 && n.color !== null && String(l.color) !== String(n.color))) throw Error(`Could not configure Compendium folder ${n.name}; the update was not applied.`);
-		for (let t of n.packs) {
-			let n = `${h}.${t}`, r = e.packs.get(n);
-			if (!r) throw Error(`Declared Compendium ${n} was not found.`);
-			r.folder?.id !== l.id && await r.setFolder(l);
+		let d = {};
+		if (u.sorting !== r.sorting && (d.sorting = r.sorting), r.color !== void 0 && r.color !== null && String(u.color) !== String(r.color) && (d.color = String(r.color)), Object.keys(d).length > 0 && await u.update(d) === void 0 && (u.sorting !== r.sorting || r.color !== void 0 && r.color !== null && String(u.color) !== String(r.color))) throw Error(`Could not configure Compendium folder ${r.name}; the update was not applied.`);
+		for (let n of r.packs) {
+			let r = `${e}.${n}`, i = t.packs.get(r);
+			if (!i) throw Error(`Declared Compendium ${r} was not found.`);
+			i.folder?.id !== u.id && await i.setFolder(u);
 		}
-		let d = [];
-		for (let e of n.folders) d.push(await o(e, l));
-		return !r && n.sorting === "m" && await ur(d, i, l), l;
+		let f = [];
+		for (let e of r.folders) f.push(await s(e, u));
+		return !i && r.sorting === "m" && await An(f, a, u), u;
 	}
-	for (let e of r) await o(e, null);
-	let s = new Set(r.flatMap((e) => [...V(e, h)]));
-	await sr(i, e.packs, a, s);
+	for (let e of i) await s(e, null);
+	let c = new Set(i.flatMap((t) => [...J(t, e)]));
+	await Dn(a, t.packs, o, c);
 }
-async function pr() {
-	!game?.user.isGM || !game.user.isActiveGM || game.settings.get("fvtt-wfrp-ratter", "keepCompendiumsTidy") === !0 && await dr(game, (e) => CONFIG.Folder.documentClass.create(e));
+async function Nn() {
+	game?.user.isGM && game.user.isActiveGM && game.settings.get("fvtt-wfrp-ratter", "keepCompendiumsTidy") === !0 && await jn(game, (e) => CONFIG.Folder.documentClass.create(e));
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/context-options.ts
-function mr(e) {
-	let t = e.dataset.messageId;
-	return t ? game?.messages.get(t) : void 0;
+// src/module/wfrp/mutants-handbook/mutation-drop.ts
+function Pn(e) {
+	return {
+		toughness: Number(e.system.characteristics.t.bonus),
+		willpower: Number(e.system.characteristics.wp.bonus)
+	};
 }
-function hr() {
-	Hooks.on("getChatMessageContextOptions", (e, t) => {
-		game && t.push({
-			callback: async (e) => {
-				let t = mr(e);
-				t && await Bn(t);
-			},
-			condition: (e) => {
-				let t = mr(e);
-				return !!(t && t.flags?.drowsy?.mutationActionOutcomeApplied !== !0 && zn(t));
-			},
-			name: "Apply Mutant’s Handbook Outcome"
+function Fn(e, t) {
+	return re(t, Pn(e));
+}
+function In(e, t) {
+	return (e.name === t.mutationName || e.name.startsWith(`${t.mutationName} (`)) && p(e.system.mutationType.value) === t.nature;
+}
+async function Ln(e, t) {
+	for (let n of t) {
+		let t = k("ChaosSpawn", {
+			bonus: n === "physical" ? "Toughness Bonus" : "Willpower Bonus",
+			name: e.name,
+			nature: n
 		});
-	});
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/automation/hooks.ts
-function gr(e) {
-	if (typeof e != "object" || !e) return;
-	let t = e;
-	if (t.type !== "mutation" || typeof t.id != "string" || typeof t.actor?.uuid != "string") return;
-	let n = t.flags?.[y]?.mutationAutomation;
-	return typeof n == "object" && n ? t : void 0;
-}
-function _r(e) {
-	if (typeof e != "object" || !e) return;
-	let t = e;
-	if (typeof t.id != "string" || typeof t.actor?.uuid != "string") return;
-	let n = t.flags?.[y];
-	return typeof n?.mutationGrant == "object" || typeof n?.mutationSkillGrant == "object" ? t : void 0;
-}
-function vr(e) {
-	if (typeof e != "object" || !e) return;
-	let t = e;
-	if (!(t.type !== "mutation" || typeof t.id != "string" || typeof t.actor?.uuid != "string" || typeof t.getFlag != "function")) return ae(t) ? t : void 0;
-}
-function U(e) {
-	e.catch(_);
-}
-async function yr(e, t, n, r) {
-	if (!W(r) || typeof e != "object" || !e || typeof t != "object" || !t || !("disabled" in t)) return;
-	let i = e, a = i.flags?.[y];
-	if (i.parent?.documentName !== "Item" || a?.lightAutomation !== !0) return;
-	let o = Array.isArray(i.scripts) ? i.scripts : [];
-	await Promise.all(o.filter((e) => e.trigger === "updateDocument" && e.options?.runIfDisabled === !0).map((e) => e.execute({
-		data: t,
-		document: i,
-		options: n,
-		type: "effect",
-		user: r
-	})));
-}
-function br(e) {
-	let t = [];
-	for (let n of e.itemTypes?.mutation ?? []) {
-		let e = n.flags?.[y];
-		if (!(e?.mutantsHandbookRetired === !0 || e?.mutantsHandbookPossessionRemoved === !0)) for (let e of n.effects ?? []) e.flags?.drowsy?.lightAutomation === !0 && e.active !== !1 && e.disabled !== !0 && e._source?.disabled !== !0 && t.push(e);
-	}
-	return t;
-}
-async function xr(e) {
-	if (game?.user.isUniqueGM !== !0 || typeof e != "object" || !e) return;
-	let t = /* @__PURE__ */ new Set();
-	for (let n of e.scene?.tokens ?? []) n.actor && t.add(n.actor);
-	for (let e of t) for (let t of br(e)) {
-		let e = Array.isArray(t.scripts) ? t.scripts : [];
-		for (let t of e) t.trigger === "immediate" && await t.execute({});
+		j(t), await A(t);
 	}
 }
-function Sr(e) {
-	let t = e.flags?.[y]?.mutationAutomation;
-	return typeof t == "object" && t && typeof t.definitionId == "string" ? t.definitionId : void 0;
+async function Rn(e) {
+	if (!e.update || !e.deleteEmbeddedDocuments) throw Error(`${e.name} cannot clear its mutation-card state.`);
+	if (!await e.update({ [Pe]: null })) throw Error(`Foundry did not clear ${e.name}'s mutation-card marker.`);
+	let n = Array.from(e.effects ?? []).filter((e) => e.flags?.[t]?.scope === "corruption-card").map((e) => e.id).filter((e) => typeof e == "string");
+	if (n.length !== 0 && (await e.deleteEmbeddedDocuments("ActiveEffect", n)).length !== n.length) throw Error(`Foundry did not remove ${e.name}'s mutation-card effects.`);
 }
-async function Cr(e) {
-	let t = Sr(e);
-	t && e.actor && await mn(e.actor, t), e.actor && await ue(e.actor.uuid, e.id);
+async function zn(e) {
+	let n = Ve(e), r = e.actor;
+	if (!n || !r) return !1;
+	let a = O(r);
+	if (a?.kind !== "mutation" || a.token !== n.token) throw Error(`${e.name} is not the pending mutation for ${r.name}.`);
+	if (!In(e, n)) throw Error(`${e.name} no longer matches its pending mutation result.`);
+	let o = Fn(r, n.nature);
+	try {
+		await Rn(e);
+		let n = oe(be(r), Pn(r));
+		return await E(r, {
+			[D]: null,
+			...n.length > 0 ? { [`flags.${t}.${i}`]: !0 } : {},
+			"system.status.corruption.value": ie(Number(r.system.status.corruption.value), o)
+		}), await A(k("Gained", {
+			loss: o,
+			mutation: e.name,
+			name: r.name
+		})), await Ln(r, n), !0;
+	} catch (t) {
+		let n = [t];
+		try {
+			await r.deleteEmbeddedDocuments("Item", [e.id]);
+		} catch (e) {
+			n.push(e);
+		}
+		throw n.length > 1 ? AggregateError(n, `Failed to roll back mutation acquisition for ${r.name}.`, { cause: t }) : t;
+	}
 }
-function W(e) {
+// src/module/wfrp/mutants-handbook/automation/hooks.ts
+function Bn(e) {
+	if (typeof e != "object" || !e) return;
+	let t = e;
+	if (t.type === "mutation" && typeof t.id == "string" && typeof t.actor?.uuid == "string" && typeof t.getFlag == "function") return Ve(t) ? t : void 0;
+}
+function Vn(e) {
 	return typeof e == "string" && game?.user.id === e;
 }
-async function wr(e, t = {}) {
-	e.actor && !await _e(e) && e.name.trim().toLowerCase() === "chimeran curse" && t.mutationAcquisitionHandlesChimeranRetirement !== !0 && await r(e.actor);
-}
-function Tr() {
-	Hooks.on("canvasReady", (e) => {
-		U(xr(e));
-	}), Hooks.on("updateActiveEffect", (e, t, n, r) => {
-		U(yr(e, t, n, r));
-	}), Hooks.on("createItem", (e, t, n) => {
-		if (!W(n)) return;
-		let r = gr(e) ?? vr(e);
-		r?.actor && U(wr(r, typeof t == "object" && t ? t : {}));
-	}), Hooks.on("deleteItem", (e, t, n) => {
-		if (!W(n)) return;
-		let r = gr(e);
-		if (r?.actor) {
-			U(Cr(r));
-			return;
-		}
-		let i = _r(e);
-		i?.actor && U(v(i.actor.uuid));
-	}), Hooks.on("updateItem", (e, t, n, r) => {
-		if (!W(r)) return;
-		let i = gr(e), a = i?.flags?.[y];
-		i?.actor && (a?.mutantsHandbookRetired === !0 || a?.mutantsHandbookPossessionRemoved === !0) && U(Cr(i));
+function Hn() {
+	Hooks.on("createItem", (e, t, n) => {
+		if (!Vn(n)) return;
+		let r = Bn(e);
+		r?.actor && zn(r).catch(M);
 	});
 }
-//#endregion
-//#region src/module/wfrp/mutants-handbook/automation/migration.ts
-var Er = `${h}.special-r11-mutants-items`, Dr = "The Mutant's Handbook", Or = 7, kr = new Set(["nqE2hnmX2A3Mg5I1", "mNNavbJayRcsyeXJ"]), Ar = new Set([
-	"acquisition",
-	"actions",
-	"automated",
-	"definitionId",
-	"grants",
-	"manual",
-	"retainedRolls",
-	"selfControl",
-	"status",
-	"version"
-]);
-function G(e) {
-	return typeof e == "object" && !!e && !Array.isArray(e);
-}
-function K(e) {
-	return e.toObject();
-}
-function q(e) {
-	let t = e.flags;
-	if (!G(t)) return {};
-	let n = t[y];
-	return G(n) ? n : {};
-}
-function J(e) {
-	let t = e.effects;
-	return Array.isArray(t) ? t.filter(G) : [];
-}
-function Y(e) {
-	return Array.isArray(e) ? e.map(Y) : G(e) ? Object.fromEntries(Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, t]) => [e, Y(t)])) : e;
-}
-function jr(e, t) {
-	return JSON.stringify(Y(e)) === JSON.stringify(Y(t));
-}
-function Mr(e) {
-	let t = { ...e };
-	return delete t._key, delete t._stats, t;
-}
-function Nr(e, t) {
-	let n = new Map(J(e).filter(X).map((e) => [e._id, e]));
-	return J(t).filter(X).map((e) => {
-		let t = n.get(e._id);
-		return t && typeof t.disabled == "boolean" ? {
-			...e,
-			disabled: t.disabled
-		} : e;
-	});
-}
-function X(e) {
-	let t = e.flags;
-	if (!G(t)) return !1;
-	let n = t[y];
-	return G(n) && typeof n.automationPhase == "string";
-}
-function Pr(e, t) {
-	if (!G(e)) return t;
-	let n = Object.fromEntries(Object.entries(e).filter(([e]) => !Ar.has(e))), r = e.version, i = t.version, a = t.definitionId, o = n.state, s = G(o) ? o.acquisition : void 0;
-	return typeof r == "number" && r < Or && typeof i == "number" && i >= Or && typeof a == "string" && kr.has(a) && G(o) && G(s) && s.status === "resolved" && (n = {
-		...n,
-		state: {
-			...o,
-			acquisition: {
-				...s,
-				grants: [],
-				modifiers: [],
-				status: "pending"
-			}
-		}
-	}), {
-		...t,
-		...n
-	};
-}
-function Fr(e, t) {
-	let n = q(t).mutationAutomation;
-	if (!G(n)) return;
-	let r = q(e).mutationAutomation, i = Pr(r, n), a = J(e).filter(X), o = Nr(e, t), s = [...o, ...J(e).filter((e) => !X(e))], c = {};
-	return jr(r, i) || (c[`flags.${y}.mutationAutomation`] = i), jr(a.map(Mr), o.map(Mr)) || (c.effects = s), Object.keys(c).length > 0 ? c : void 0;
-}
-function Ir(e) {
-	return G(e) ? e.type === "mutation" && typeof e.id == "string" && typeof e.name == "string" && typeof e.toObject == "function" : !1;
-}
-function Lr(e) {
-	let t = q(K(e)).mutationAutomation;
-	return G(t) && typeof t.definitionId == "string" ? t.definitionId : void 0;
-}
-function Rr(e) {
-	let t = q(K(e)).mutationAutomation;
-	if (!G(t)) return !1;
-	let n = t.definitionId, r = t.state, i = G(r) ? r.acquisition : void 0;
-	return typeof n == "string" && kr.has(n) && G(i) && i.status === "pending";
-}
-function zr(e) {
-	return q(K(e)).sourceDocument === Dr;
-}
-function Br(e, t) {
-	let n = /* @__PURE__ */ new Map();
-	for (let t of e) n.set(t.uuid, t);
-	for (let e of t) for (let t of e.tokens ?? []) t.actor && n.set(t.actor.uuid, t.actor);
-	return [...n.values()];
-}
-async function Vr(e, t) {
-	if (!e.deleteEmbeddedDocuments || !e.createEmbeddedDocuments) throw Error(`${e.name} does not support embedded Active Effect migration.`);
-	let n = J(K(e)).filter(X), r = n.map((e) => e._id).filter((e) => typeof e == "string");
-	if (r.length !== n.length) throw Error(`${e.name} has a managed Active Effect without an ID.`);
-	let i = Nr(K(e), K(t)).map((e) => {
-		let t = { ...e };
-		return delete t._key, t;
-	});
-	r.length > 0 && await e.deleteEmbeddedDocuments("ActiveEffect", r), i.length > 0 && await e.createEmbeddedDocuments("ActiveEffect", i, {
-		keepId: !0,
-		skipMutationAcquisition: !0
-	});
-}
-async function Hr() {
-	if (!game || game.user.isUniqueGM !== !0) return;
-	let t = game.packs.get(Er);
-	if (!t) throw Error(`The required compendium ${Er} is unavailable.`);
-	let n = (await t.getDocuments()).filter(Ir), r = new Map(n.map((e) => [Lr(e) ?? e.id, e])), i = new Map(n.map((e) => [e.name, e])), a = Br(game.actors ?? [], game.scenes ?? []);
-	for (let t of a) {
-		await e(t);
-		let n = [], a = [];
-		for (let e of Array.from(t.items).filter(Ir)) {
-			let t = (Lr(e) ? r.get(Lr(e)) : void 0) ?? (zr(e) ? i.get(e.name) : void 0);
-			if (!t) continue;
-			let o = Fr(K(e), K(t));
-			o && ("effects" in o && (a.push({
-				owned: e,
-				source: t
-			}), delete o.effects), Object.keys(o).length > 0 && n.push({
-				_id: e.id,
-				...o
-			}));
-		}
-		n.length > 0 && await t.updateEmbeddedDocuments("Item", n);
-		for (let e of a) await Vr(e.owned, e.source);
-		let o = Array.from(t.items).filter(Ir).filter(Rr);
-		if (o.length > 0) {
-			let { resolveOwnedMutationAcquisition: e } = await import("../runtime-uh9Ji-44.js");
-			for (let t of o) {
-				if (!t.uuid) throw Error(`${t.name} has no UUID for acquisition repair.`);
-				await e(t.uuid);
-			}
-		}
-		await v(t.uuid);
-	}
-}
-//#endregion
-//#region src/module/wfrp/mutants-handbook/replacement.ts
-var Ur = Symbol.for(`${h}.mutantsHandbookReplacement`);
-function Wr() {
+// src/module/wfrp/mutants-handbook/replacement.ts
+var Un = Symbol.for(`${e}.mutantsHandbookReplacement`);
+function Wn() {
 	let e = CONFIG.Actor.dataModels.character.prototype;
-	if (e[Ur] === !0) return;
+	if (e[Un] === !0) throw Error("The Mutant's Handbook corruption check replacement is already installed.");
 	let t = e.checkCorruption;
 	if (typeof t != "function") throw Error("WFRP4e's character corruption check is unavailable.");
-	Object.defineProperty(e, Ur, { value: !0 }), e.checkCorruption = async function() {
-		if (!nr()) {
-			await t.call(this);
-			return;
-		}
-		try {
-			await ut(this.parent);
+	Object.defineProperty(e, Un, { value: !0 }), e.checkCorruption = async function() {
+		if (!Cn()) await t.call(this);
+		else try {
+			await Rt(this.parent);
 		} catch (e) {
-			_(e);
+			M(e);
 		}
 	};
 }
-var Gr = "wfrp4e-customizer-apps.species", Kr = "fvtt-wfrp-ratter.ratter-species", Z = "Ratter Species requires Drowsy's WFRP4e Customizers to be enabled and its Species Item type registered. Enable Customizers and reload the world before opening or importing these Items.";
-function Q(e) {
-	return e.modules.get("wfrp4e-customizer-apps")?.active === !0 && typeof e.models[Gr] == "function";
+var Gn = "fvtt-wfrp-ratter.ratter-species", X = "Ratter Species requires Drowsy's WFRP4e Customizers to be enabled and its Species Item type registered. Enable Customizers and reload the world before opening or importing these Items.";
+function Z(e) {
+	return e.modules.get("wfrp4e-customizer-apps")?.active === !0 && typeof e.models["wfrp4e-customizer-apps.species"] == "function";
 }
-var qr = /* @__PURE__ */ new WeakSet(), Jr = /* @__PURE__ */ new WeakSet();
-function Yr(e, t, n) {
-	if (Jr.has(e)) return;
-	Jr.add(e);
+var Kn = /* @__PURE__ */ new WeakSet(), qn = /* @__PURE__ */ new WeakSet();
+function Jn(e, t, n) {
+	if (qn.has(e)) return;
+	qn.add(e);
 	let r = e.importFromCompendium;
 	e.importFromCompendium = async function(e, i, ...a) {
-		return e.collection === "fvtt-wfrp-ratter.ratter-species" && !t() ? (n(Z), null) : r.call(this, e, i, ...a);
+		return e.collection === "fvtt-wfrp-ratter.ratter-species" && !t() ? (n(X), null) : r.call(this, e, i, ...a);
 	};
 }
-function Xr(e, t, n) {
-	if (!qr.has(e)) {
-		qr.add(e);
+function Yn(e, t, n) {
+	if (!Kn.has(e)) {
+		Kn.add(e);
 		for (let r of [
 			"getDocument",
 			"getDocuments",
@@ -1896,15 +1646,15 @@ function Xr(e, t, n) {
 		]) {
 			let i = e[r];
 			e[r] = async function(...e) {
-				return t() ? i.apply(this, e) : (n(Z), r === "getDocuments" || r === "importAll" ? [] : null);
+				return t() ? i.apply(this, e) : (n(X), r === "getDocuments" || r === "importAll" ? [] : null);
 			};
 		}
 	}
 }
-function Zr(e) {
-	return e.type === Gr && e.flags?.drowsy?.speciesTemplate?.version === 1;
+function Xn(e) {
+	return e.type === "wfrp4e-customizer-apps.species" && e.flags?.drowsy?.speciesTemplate?.version === 1;
 }
-async function Qr(e, t, n, r, i) {
+async function Zn(e, t, n, r, i) {
 	let a = `Compendium.${t}.${n}.`;
 	if (!e?.startsWith(a)) return;
 	let o = e.slice(a.length);
@@ -1919,12 +1669,14 @@ async function Qr(e, t, n, r, i) {
 		name: l.name
 	};
 }
-async function $r(e, t) {
-	if (e.parent || e.pack || !Zr(e) || !Q(t)) return !1;
-	let n = {}, r = await Qr(e.system?.subspeciesOf?.uuid, Kr, "Item", t.items, t.packs), i = await Qr(e.system?.tables?.career?.uuid, "fvtt-wfrp-ratter.ratter-10-tables", "RollTable", t.tables, t.packs);
-	return r && (n["system.subspeciesOf"] = r), i && (n["system.tables.career"] = i), Object.keys(n).length ? (await e.update(n), !0) : !1;
+async function Qn(e, t) {
+	if (e.parent || e.pack || !Xn(e) || !Z(t)) return !1;
+	let n = {}, r = await Zn(e.system?.subspeciesOf?.uuid, Gn, "Item", t.items, t.packs), i = await Zn(e.system?.tables?.career?.uuid, "fvtt-wfrp-ratter.ratter-10-tables", "RollTable", t.tables, t.packs);
+	if (r && (n["system.subspeciesOf"] = r), i && (n["system.tables.career"] = i), !Object.keys(n).length) return !1;
+	if (!await e.update(n)) throw Error(`Foundry did not save the species references for ${e.name}.`);
+	return !0;
 }
-function $() {
+function Q() {
 	let e = Reflect.get(globalThis, "game"), t = Reflect.get(globalThis, "CONFIG");
 	return {
 		modules: e.modules,
@@ -1934,24 +1686,24 @@ function $() {
 		tables: e.tables
 	};
 }
-function ei() {
+function $n() {
 	let e = () => {
-		let e = game?.packs.get(Kr);
-		e && Xr(e, () => Q($()), (e) => ui.notifications.warn(e)), Yr($().items, () => Q($()), (e) => ui.notifications.warn(e));
+		let e = game?.packs.get(Gn);
+		e && Yn(e, () => Z(Q()), (e) => ui.notifications.warn(e)), Jn(Q().items, () => Z(Q()), (e) => ui.notifications.warn(e));
 	};
 	Hooks.on("setup", e), Hooks.once("ready", () => {
-		e(), game?.user.isGM && !Q($()) && ui.notifications.warn(Z);
+		e(), game?.user.isGM && !Z(Q()) && ui.notifications.warn(X);
 	});
 	let t = /* @__PURE__ */ new WeakSet();
 	Hooks.on("renderCompendium", (e, n) => {
-		if (!(e.collection?.collection !== "fvtt-wfrp-ratter.ratter-species" || !(n instanceof HTMLElement) || t.has(n))) {
+		if (e.collection?.collection === "fvtt-wfrp-ratter.ratter-species" && n instanceof HTMLElement && !t.has(n)) {
 			t.add(n);
 			for (let e of [
 				"click",
 				"contextmenu",
 				"dragstart"
 			]) n.addEventListener(e, (e) => {
-				Q($()) || !(e.target instanceof Element) || !e.target.closest("[data-entry-id]") || (e.preventDefault(), e.stopImmediatePropagation(), ui.notifications.warn(Z));
+				!Z(Q()) && e.target instanceof Element && e.target.closest("[data-entry-id]") && (e.preventDefault(), e.stopImmediatePropagation(), ui.notifications.warn(X));
 			}, { capture: !0 });
 		}
 	});
@@ -1963,7 +1715,7 @@ function ei() {
 			for (; n.size;) {
 				let t = n.values().next().value;
 				if (!t) break;
-				n.delete(t), e = await $r(t, $()) || e;
+				n.delete(t), e = await Qn(t, Q()) || e;
 			}
 			e && ui.notifications.warn("Ratter species imported and world references linked. Reload the world to register Vampire and its bloodlines in Customizers character creation. Then use the Vampire Bloodline Trait's setup action to choose a starting Blood Gift and roll Weaknesses.");
 		} catch (e) {
@@ -1974,33 +1726,200 @@ function ei() {
 	};
 	Hooks.on("createItem", (e, t, r) => {
 		let a = e;
-		r !== game?.user.id || !game?.user.isGM || a.parent || a.pack || !Zr(a) || (n.add(a), Promise.resolve().then(i));
+		r === game?.user.id && game?.user.isGM && !a.parent && !a.pack && Xn(a) && (n.add(a), Promise.resolve().then(i));
 	});
 }
-//#endregion
-//#region src/module/init/register-hooks.ts
-function ti() {
+// src/module/functions/imported-content/folders.ts
+function er(e, t, n, r) {
+	let i = new Map(e.map((e) => [e.id, e])), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set();
+	function s(e) {
+		if (e === null) return [];
+		let t = a.get(e);
+		if (t) return t;
+		let n = i.get(e);
+		if (!n) return [];
+		if (o.has(e)) throw Error(`Cycle in world folder ancestry at ${e}.`);
+		o.add(e);
+		let r = [...s(n.folder?.id ?? null), n];
+		return o.delete(e), a.set(e, r), r;
+	}
+	let c = /* @__PURE__ */ new Set(), l = /* @__PURE__ */ new Set();
+	for (let e of t) for (let t of s(e.folderId)) (e.imported ? c : l).add(t.id);
+	let u = /* @__PURE__ */ new Map();
+	for (let t of e) {
+		let e = s(t.id);
+		for (let r of e) u.set(r.id, Math.max(u.get(r.id) ?? 0, e.length)), c.has(t.id) && t.id !== n || l.add(r.id);
+	}
+	let d = /* @__PURE__ */ new Map(), f = [];
+	for (let e of t) {
+		if (!e.imported) continue;
+		let t = s(e.folderId);
+		if (t.some(({ id: e }) => e === n)) continue;
+		let i = t.findIndex(({ id: e }) => !l.has(e) && (u.get(e) ?? 0) < r);
+		i === -1 ? f.push({
+			id: e.id,
+			path: t
+		}) : d.set(t[i], t.slice(0, i));
+	}
+	return {
+		branches: d,
+		documents: f
+	};
+}
+// src/module/functions/imported-content/source.ts
+function tr(e, t) {
+	return typeof e == "string" && e.startsWith(`Compendium.${t}.`);
+}
+function nr(e, t) {
+	let n = e.flags ?? {};
+	for (let [e, r] of Object.entries(n)) if (e !== t && r && typeof r == "object" && Object.hasOwn(r, "initialization-folder")) return e;
+	let r = n["warhammer-lib"]?.source;
+	return typeof r == "string" && r !== t ? r : void 0;
+}
+function rr(e, t) {
+	let n = e._stats?.compendiumSource;
+	if (n?.startsWith("Compendium.")) return tr(n, t);
+	let r = e.flags?.core;
+	return tr(r?.sourceId, t);
+}
+function ir(e, t) {
+	return rr(e, t) && !nr(e, t);
+}
+function ar(e, t) {
+	return rr(e, t) && !!nr(e, t);
+}
+// src/module/foundry/imported-content/settings.ts
+var or = "keepImportedContentTidy";
+function sr(t) {
+	game?.settings.register(e, or, {
+		config: game.user.isGM === !0,
+		default: !1,
+		hint: "Group this module's imported documents under a module folder in each world directory.",
+		name: `Keep ${n} Imported Content Tidy?`,
+		onChange: t,
+		scope: "world",
+		type: Boolean
+	});
+}
+// src/module/foundry/imported-content/tidy.ts
+var cr = "importedContentRoot", lr = 2, ur = /* @__PURE__ */ new WeakMap(), dr = /* @__PURE__ */ new WeakSet();
+function fr(e, t) {
+	dr.has(e) || (dr.add(e), console.warn(`${n}: ${t}`), ui.notifications.warn(`${n}: ${t}`, { console: !1 }));
+}
+function pr(e) {
+	return e?.ready === !0 && e.user.isGM === !0 && e.user.isActiveGM === !0 && e.settings.get("fvtt-wfrp-ratter", "keepImportedContentTidy") === !0;
+}
+function mr(t) {
+	return t.flags?.[e]?.[cr] === !0;
+}
+async function hr(e, t) {
+	let n = t?.id ?? null;
+	if ((e.folder?.id ?? null) === n) return;
+	let r = ur.get(e) ?? 0;
+	if (r >= lr) fr(e, `Stopped organizing ${e.name} because something keeps moving it back, probably another folder organizer. Reload to try again.`);
+	else if (ur.set(e, r + 1), await e.update({ folder: n }), (e.folder?.id ?? null) !== n) throw Error(`Could not move ${e.name}.`);
+}
+async function gr(t, r) {
+	let i = (t.collections.get(r)?.contents ?? []).filter((e) => !e.pack && !e.parent), a = new Map(i.map((e) => [e.id, e])), o = i.map((t) => ({
+		id: t.id,
+		folderId: t.folder?.id ?? null,
+		imported: ir(t, e)
+	}));
+	for (let t of i) ar(t, "fvtt-wfrp-ratter") && fr(t, `Left ${t.name} in place because it still carries ${nr(t, e)} content flags. Remove those flags from the ${n} pack copy.`);
+	if (!o.some((e) => e.imported)) return;
+	let s = [...t.folders].filter((e) => e.type === r), c = s.filter(mr), l = c.find((e) => !e.folder) ?? c[0];
+	l?.folder && await hr(l, null);
+	let u = CONST.FOLDER_MAX_DEPTH, d = er(s, o, l?.id, u);
+	if (!d.branches.size && !d.documents.length) return;
+	async function f(e) {
+		let t = await CONFIG.Folder.documentClass.create({
+			type: r,
+			...e
+		});
+		if (!t) throw Error(`Could not create ${r} folder ${String(e.name)}.`);
+		return s.push(t), t;
+	}
+	let ee = l ?? await f({
+		name: "Drowsy's WFRP4e Ratter Implementation",
+		sorting: "a",
+		flags: { "fvtt-wfrp-ratter": { [cr]: !0 } }
+	});
+	async function p(e) {
+		let t = ee, n = Math.min(e.length, u - 1);
+		for (let r = 0; r < n; r++) {
+			let n = e[r], i = r === u - 2 ? e.slice(r).map((e) => e.name).join("/") : n.name;
+			t = s.find((e) => e.folder?.id === t.id && e.name === i) ?? await f({
+				name: i,
+				folder: t.id,
+				sorting: n.sorting,
+				color: n.color?.toString() ?? null
+			});
+		}
+		return t;
+	}
+	for (let [e, t] of d.branches) await hr(e, await p(t));
+	for (let { id: e, path: t } of d.documents) await hr(a.get(e), await p(t));
+}
+async function _r() {
+	let e = game;
+	e && pr(e) && await Vt(e, async () => {
+		if (pr(e)) for (let t of CONST.FOLDER_DOCUMENT_TYPES) t !== "Compendium" && await gr(e, t);
+	});
+}
+// src/module/hooks/imported-content.ts
+var vr, yr = !1, br = !1;
+function $() {
+	pr(game) && (yr ? br = !0 : (clearTimeout(vr), vr = setTimeout(() => void xr(), 1e3)));
+}
+async function xr() {
+	yr = !0, br = !1;
+	try {
+		await _r();
+	} catch (e) {
+		console.error(`${n}: Imported content cleanup failed.`, e), ui.notifications.error(`${n}: Imported content cleanup failed. See the console for details.`, {
+			permanent: !0,
+			console: !1
+		});
+	} finally {
+		yr = !1, br && $();
+	}
+}
+function Sr(e) {
+	!e.pack && !e.parent && ir(e, "fvtt-wfrp-ratter") && $();
+}
+function Cr() {
+	Hooks.once("setup", () => sr($)), Hooks.once("ready", $), Hooks.on("userConnected", $), Hooks.on("updateUser", $);
+	for (let e of CONST.FOLDER_DOCUMENT_TYPES) e !== "Compendium" && (Hooks.on(`create${e}`, Sr), Hooks.on(`update${e}`, (e, t) => {
+		Object.hasOwn(t, "folder") && Sr(e);
+	}));
+	Hooks.on("updateFolder", (e, t) => {
+		e.type !== "Compendium" && !e.pack && Object.hasOwn(t, "folder") && $();
+	}), Hooks.on("deleteFolder", (e) => {
+		e.type !== "Compendium" && !e.pack && $();
+	}), Hooks.on("preImportAdventure", (e, t, n, r) => {
+		if (tr(e.uuid, "fvtt-wfrp-ratter")) for (let t of CONST.FOLDER_DOCUMENT_TYPES) for (let i of [...n[t] ?? [], ...r[t] ?? []]) {
+			let t = i._stats;
+			i._stats = {
+				...Bt(t) ? t : {},
+				compendiumSource: e.uuid
+			};
+		}
+	}), Hooks.on("importAdventure", $);
+}
+// src/module/init/register-hooks.ts
+function wr() {
 	Hooks.once("init", () => {
-		tr(), $n(), hr(), ct(), Tr(), kn(), ei();
+		Sn(), bn(), Lt(), Hn(), $n();
 	}), Hooks.once("setup", () => {
-		ir();
-	}), Hooks.once("ready", async () => {
-		Wr();
+		Tn();
+	}), Cr(), Hooks.once("ready", async () => {
+		Wn();
 		try {
-			await pr();
+			await Nn();
 		} catch (e) {
 			console.error("Ratter Compendium sidebar tidy-up failed.", e), ui.notifications.error("Ratter Compendium cleanup failed and may be incomplete. See the console for details.");
 		}
-		try {
-			await Hr(), await xr(Reflect.get(globalThis, "canvas"));
-		} catch (e) {
-			_(e);
-		}
 	});
 }
-//#endregion
-//#region src/module/init/index.ts
-ti();
-//#endregion
-
-//# sourceMappingURL=fvtt-wfrp-ratter.mjs.map
+// src/module/init/index.ts
+wr();

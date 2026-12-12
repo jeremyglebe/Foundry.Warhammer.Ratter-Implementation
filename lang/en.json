@@ -1,7 +1,6 @@
 {
   "FVTT_WFRP_RATTER": {
     "Mutations": {
-      "AddOccurrence": "Add Another Occurrence",
       "ChaosSpawn": "{name} now has more {nature} mutations than their {bonus} and becomes a mindless Chaos Spawn.",
       "Chosen": "{name} loses {loss} Corruption and is Chosen by {patron}. Future mutations use that patron's table.",
       "ChosenOutcome": "Chosen of Chaos",
@@ -16,11 +15,8 @@
       "PatronRequired": "Choose a Chaos patron for {name} before rolling another mutation.",
       "PatronRestriction": "{patron} restriction for {mutation}: {note}",
       "PatronTitle": "Choose a Chaos Patron",
-      "PossessedRemoved": "Becoming Chosen removes {name}'s possessing daemon. Possessed is now excluded from mutation counts; update any manually applied effects.",
+      "PossessedRemoved": "Becoming Chosen removes {name}'s possessing daemon. The Possessed mutation and its daemon Talent have been removed.",
       "RepeatPending": "{name} loses {loss} Corruption, but the repeated {mutation} result was left for the GM to resolve.",
-      "RepeatPrompt": "{name} already has {mutation}. Mutations repeat by default, but some individual descriptions limit or prohibit another occurrence. Add another copy?",
-      "RepeatTitle": "Review Repeated Mutation",
-      "ResolveManually": "Resolve Manually",
       "ResiliencePrompt": "{name} rolled {mutation}. Spend 1 Resilience to avoid it? Corruption is still reduced.",
       "ResilienceTitle": "Resist Mutation",
       "Resisted": "{name} spends 1 Resilience and avoids {mutation}, but still loses {loss} Corruption.",
